@@ -1,0 +1,814 @@
+{
+  "words": [
+    {
+      "start": 0.64,
+      "end": 0.955,
+      "word": "Roket"
+    },
+    {
+      "start": 0.955,
+      "end": 1.27,
+      "word": "luar"
+    },
+    {
+      "start": 1.27,
+      "end": 1.585,
+      "word": "angkasa"
+    },
+    {
+      "start": 1.585,
+      "end": 1.9,
+      "word": "pertama"
+    },
+    {
+      "start": 1.9,
+      "end": 2.215,
+      "word": "di"
+    },
+    {
+      "start": 2.215,
+      "end": 2.53,
+      "word": "dunia"
+    },
+    {
+      "start": 2.53,
+      "end": 2.845,
+      "word": "cuma"
+    },
+    {
+      "start": 2.845,
+      "end": 3.16,
+      "word": "terbang"
+    },
+    {
+      "start": 3.16,
+      "end": 3.535,
+      "word": "dua"
+    },
+    {
+      "start": 3.535,
+      "end": 3.91,
+      "word": "setengah"
+    },
+    {
+      "start": 3.91,
+      "end": 4.285,
+      "word": "detik,"
+    },
+    {
+      "start": 4.285,
+      "end": 4.66,
+      "word": "lalu"
+    },
+    {
+      "start": 4.66,
+      "end": 5.035,
+      "word": "jatuh"
+    },
+    {
+      "start": 5.035,
+      "end": 5.41,
+      "word": "ke"
+    },
+    {
+      "start": 5.41,
+      "end": 5.785,
+      "word": "kebun"
+    },
+    {
+      "start": 5.785,
+      "end": 6.16,
+      "word": "Kubis."
+    },
+    {
+      "start": 6.74,
+      "end": 7.248,
+      "word": "16"
+    },
+    {
+      "start": 7.248,
+      "end": 7.755,
+      "word": "Marat"
+    },
+    {
+      "start": 7.755,
+      "end": 8.263,
+      "word": "1926,"
+    },
+    {
+      "start": 8.263,
+      "end": 8.77,
+      "word": "di"
+    },
+    {
+      "start": 8.77,
+      "end": 9.277,
+      "word": "sebuah"
+    },
+    {
+      "start": 9.277,
+      "end": 9.785,
+      "word": "peternakan"
+    },
+    {
+      "start": 9.785,
+      "end": 10.293,
+      "word": "di"
+    },
+    {
+      "start": 10.293,
+      "end": 10.8,
+      "word": "Mesej"
+    },
+    {
+      "start": 10.8,
+      "end": 11.265,
+      "word": "Jusets,"
+    },
+    {
+      "start": 11.265,
+      "end": 11.73,
+      "word": "ilmuwan"
+    },
+    {
+      "start": 11.73,
+      "end": 12.195,
+      "word": "Robert"
+    },
+    {
+      "start": 12.195,
+      "end": 12.66,
+      "word": "Goddard"
+    },
+    {
+      "start": 12.66,
+      "end": 13.125,
+      "word": "menyalakan"
+    },
+    {
+      "start": 13.125,
+      "end": 13.59,
+      "word": "roket"
+    },
+    {
+      "start": 13.59,
+      "end": 14.055,
+      "word": "berbahan"
+    },
+    {
+      "start": 14.055,
+      "end": 14.52,
+      "word": "bakar"
+    },
+    {
+      "start": 14.52,
+      "end": 14.955,
+      "word": "cair"
+    },
+    {
+      "start": 14.955,
+      "end": 15.39,
+      "word": "pertama"
+    },
+    {
+      "start": 15.39,
+      "end": 15.825,
+      "word": "dalam"
+    },
+    {
+      "start": 15.825,
+      "end": 16.26,
+      "word": "sejarah."
+    },
+    {
+      "start": 16.74,
+      "end": 17.067,
+      "word": "Roket"
+    },
+    {
+      "start": 17.067,
+      "end": 17.395,
+      "word": "itu"
+    },
+    {
+      "start": 17.395,
+      "end": 17.723,
+      "word": "melesat"
+    },
+    {
+      "start": 17.723,
+      "end": 18.05,
+      "word": "ke"
+    },
+    {
+      "start": 18.05,
+      "end": 18.377,
+      "word": "langit,"
+    },
+    {
+      "start": 18.377,
+      "end": 18.705,
+      "word": "dengan"
+    },
+    {
+      "start": 18.705,
+      "end": 19.032,
+      "word": "kecepatan"
+    },
+    {
+      "start": 19.032,
+      "end": 19.36,
+      "word": "hampir"
+    },
+    {
+      "start": 19.36,
+      "end": 19.725,
+      "word": "100"
+    },
+    {
+      "start": 19.725,
+      "end": 20.09,
+      "word": "km"
+    },
+    {
+      "start": 20.09,
+      "end": 20.455,
+      "word": "per"
+    },
+    {
+      "start": 20.455,
+      "end": 20.82,
+      "word": "jam."
+    },
+    {
+      "start": 21.32,
+      "end": 21.803,
+      "word": "Tingginya"
+    },
+    {
+      "start": 21.803,
+      "end": 22.286,
+      "word": "mencapai"
+    },
+    {
+      "start": 22.286,
+      "end": 22.769,
+      "word": "12.5"
+    },
+    {
+      "start": 22.769,
+      "end": 23.251,
+      "word": "meter"
+    },
+    {
+      "start": 23.251,
+      "end": 23.734,
+      "word": "setara"
+    },
+    {
+      "start": 23.734,
+      "end": 24.217,
+      "word": "rumah"
+    },
+    {
+      "start": 24.217,
+      "end": 24.7,
+      "word": "tiga"
+    },
+    {
+      "start": 24.7,
+      "end": 25.14,
+      "word": "lantai."
+    },
+    {
+      "start": 25.7,
+      "end": 26.13,
+      "word": "Lalu,"
+    },
+    {
+      "start": 26.13,
+      "end": 26.56,
+      "word": "bahan"
+    },
+    {
+      "start": 26.56,
+      "end": 26.99,
+      "word": "bakarnya"
+    },
+    {
+      "start": 26.99,
+      "end": 27.42,
+      "word": "habis,"
+    },
+    {
+      "start": 27.42,
+      "end": 27.85,
+      "word": "mesinnya"
+    },
+    {
+      "start": 27.85,
+      "end": 28.28,
+      "word": "mati,"
+    },
+    {
+      "start": 28.28,
+      "end": 28.71,
+      "word": "dan"
+    },
+    {
+      "start": 28.71,
+      "end": 29.14,
+      "word": "roket"
+    },
+    {
+      "start": 29.14,
+      "end": 29.605,
+      "word": "itu"
+    },
+    {
+      "start": 29.605,
+      "end": 30.07,
+      "word": "menghantam"
+    },
+    {
+      "start": 30.07,
+      "end": 30.535,
+      "word": "tanah"
+    },
+    {
+      "start": 30.535,
+      "end": 31.0,
+      "word": "56"
+    },
+    {
+      "start": 31.0,
+      "end": 31.465,
+      "word": "meter"
+    },
+    {
+      "start": 31.465,
+      "end": 31.93,
+      "word": "dari"
+    },
+    {
+      "start": 31.93,
+      "end": 32.395,
+      "word": "titik"
+    },
+    {
+      "start": 32.395,
+      "end": 32.86,
+      "word": "peluncuran."
+    },
+    {
+      "start": 33.6,
+      "end": 33.956,
+      "word": "Untungnya,"
+    },
+    {
+      "start": 33.956,
+      "end": 34.312,
+      "word": "tidak"
+    },
+    {
+      "start": 34.312,
+      "end": 34.668,
+      "word": "ada"
+    },
+    {
+      "start": 34.668,
+      "end": 35.024,
+      "word": "yang"
+    },
+    {
+      "start": 35.024,
+      "end": 35.38,
+      "word": "terluka."
+    },
+    {
+      "start": 36.24,
+      "end": 36.605,
+      "word": "Sayangnya,"
+    },
+    {
+      "start": 36.605,
+      "end": 36.97,
+      "word": "enam"
+    },
+    {
+      "start": 36.97,
+      "end": 37.335,
+      "word": "tahun"
+    },
+    {
+      "start": 37.335,
+      "end": 37.7,
+      "word": "sebelumnya,"
+    },
+    {
+      "start": 37.7,
+      "end": 38.065,
+      "word": "Koran"
+    },
+    {
+      "start": 38.065,
+      "end": 38.43,
+      "word": "The"
+    },
+    {
+      "start": 38.43,
+      "end": 38.795,
+      "word": "New"
+    },
+    {
+      "start": 38.795,
+      "end": 39.16,
+      "word": "York"
+    },
+    {
+      "start": 39.16,
+      "end": 39.69,
+      "word": "Times"
+    },
+    {
+      "start": 39.69,
+      "end": 40.22,
+      "word": "sudah"
+    },
+    {
+      "start": 40.22,
+      "end": 40.75,
+      "word": "menertawakannya,"
+    },
+    {
+      "start": 40.75,
+      "end": 41.28,
+      "word": "menuduh"
+    },
+    {
+      "start": 41.28,
+      "end": 41.81,
+      "word": "Goddard"
+    },
+    {
+      "start": 41.81,
+      "end": 42.34,
+      "word": "kurang"
+    },
+    {
+      "start": 42.34,
+      "end": 42.87,
+      "word": "pengetahuan"
+    },
+    {
+      "start": 42.87,
+      "end": 43.4,
+      "word": "SMA"
+    },
+    {
+      "start": 43.4,
+      "end": 43.7,
+      "word": "karena"
+    },
+    {
+      "start": 43.7,
+      "end": 44.0,
+      "word": "mengira"
+    },
+    {
+      "start": 44.0,
+      "end": 44.3,
+      "word": "roket"
+    },
+    {
+      "start": 44.3,
+      "end": 44.6,
+      "word": "bisa"
+    },
+    {
+      "start": 44.6,
+      "end": 44.9,
+      "word": "bekerja"
+    },
+    {
+      "start": 44.9,
+      "end": 45.2,
+      "word": "di"
+    },
+    {
+      "start": 45.2,
+      "end": 45.5,
+      "word": "ruang"
+    },
+    {
+      "start": 45.5,
+      "end": 45.8,
+      "word": "hampa."
+    },
+    {
+      "start": 46.42,
+      "end": 46.775,
+      "word": "Padahal"
+    },
+    {
+      "start": 46.775,
+      "end": 47.13,
+      "word": "secara"
+    },
+    {
+      "start": 47.13,
+      "end": 47.485,
+      "word": "fisika,"
+    },
+    {
+      "start": 47.485,
+      "end": 47.84,
+      "word": "roket"
+    },
+    {
+      "start": 47.84,
+      "end": 48.195,
+      "word": "tidak"
+    },
+    {
+      "start": 48.195,
+      "end": 48.55,
+      "word": "butuh"
+    },
+    {
+      "start": 48.55,
+      "end": 48.905,
+      "word": "udara"
+    },
+    {
+      "start": 48.905,
+      "end": 49.26,
+      "word": "untuk"
+    },
+    {
+      "start": 49.26,
+      "end": 49.72,
+      "word": "mendorong."
+    },
+    {
+      "start": 49.72,
+      "end": 50.142,
+      "word": "Yang"
+    },
+    {
+      "start": 50.142,
+      "end": 50.565,
+      "word": "mendorong"
+    },
+    {
+      "start": 50.565,
+      "end": 50.987,
+      "word": "gas"
+    },
+    {
+      "start": 50.987,
+      "end": 51.41,
+      "word": "buangnya"
+    },
+    {
+      "start": 51.41,
+      "end": 51.833,
+      "word": "sendiri,"
+    },
+    {
+      "start": 51.833,
+      "end": 52.255,
+      "word": "masalahnya"
+    },
+    {
+      "start": 52.255,
+      "end": 52.678,
+      "word": "bukan"
+    },
+    {
+      "start": 52.678,
+      "end": 53.1,
+      "word": "ruang"
+    },
+    {
+      "start": 53.1,
+      "end": 53.715,
+      "word": "hampa,"
+    },
+    {
+      "start": 53.715,
+      "end": 54.33,
+      "word": "melahinkan"
+    },
+    {
+      "start": 54.33,
+      "end": 54.945,
+      "word": "gravitasi"
+    },
+    {
+      "start": 54.945,
+      "end": 55.56,
+      "word": "bumi."
+    },
+    {
+      "start": 56.1,
+      "end": 56.433,
+      "word": "Untuk"
+    },
+    {
+      "start": 56.433,
+      "end": 56.765,
+      "word": "lolos"
+    },
+    {
+      "start": 56.765,
+      "end": 57.097,
+      "word": "dari"
+    },
+    {
+      "start": 57.097,
+      "end": 57.43,
+      "word": "tarikan"
+    },
+    {
+      "start": 57.43,
+      "end": 57.763,
+      "word": "bumi,"
+    },
+    {
+      "start": 57.763,
+      "end": 58.095,
+      "word": "roket"
+    },
+    {
+      "start": 58.095,
+      "end": 58.427,
+      "word": "harus"
+    },
+    {
+      "start": 58.427,
+      "end": 58.76,
+      "word": "melaju"
+    },
+    {
+      "start": 58.76,
+      "end": 59.2,
+      "word": "40"
+    },
+    {
+      "start": 59.2,
+      "end": 59.64,
+      "word": "ribu"
+    },
+    {
+      "start": 59.64,
+      "end": 60.08,
+      "word": "kilometer"
+    },
+    {
+      "start": 60.08,
+      "end": 60.52,
+      "word": "per"
+    },
+    {
+      "start": 60.52,
+      "end": 60.96,
+      "word": "jam."
+    },
+    {
+      "start": 61.74,
+      "end": 62.178,
+      "word": "43"
+    },
+    {
+      "start": 62.178,
+      "end": 62.615,
+      "word": "tahun"
+    },
+    {
+      "start": 62.615,
+      "end": 63.053,
+      "word": "kemudian,"
+    },
+    {
+      "start": 63.053,
+      "end": 63.49,
+      "word": "roket"
+    },
+    {
+      "start": 63.49,
+      "end": 63.927,
+      "word": "Apolo"
+    },
+    {
+      "start": 63.927,
+      "end": 64.365,
+      "word": "11"
+    },
+    {
+      "start": 64.365,
+      "end": 64.802,
+      "word": "akhirnya"
+    },
+    {
+      "start": 64.802,
+      "end": 65.24,
+      "word": "membawa"
+    },
+    {
+      "start": 65.24,
+      "end": 65.667,
+      "word": "manusia"
+    },
+    {
+      "start": 65.667,
+      "end": 66.093,
+      "word": "menuju"
+    },
+    {
+      "start": 66.093,
+      "end": 66.52,
+      "word": "bulan."
+    },
+    {
+      "start": 67.0,
+      "end": 67.358,
+      "word": "Dan"
+    },
+    {
+      "start": 67.358,
+      "end": 67.715,
+      "word": "sehari"
+    },
+    {
+      "start": 67.715,
+      "end": 68.073,
+      "word": "setelah"
+    },
+    {
+      "start": 68.073,
+      "end": 68.43,
+      "word": "peluncurannya,"
+    },
+    {
+      "start": 68.43,
+      "end": 68.787,
+      "word": "The"
+    },
+    {
+      "start": 68.787,
+      "end": 69.145,
+      "word": "New"
+    },
+    {
+      "start": 69.145,
+      "end": 69.502,
+      "word": "York"
+    },
+    {
+      "start": 69.502,
+      "end": 69.86,
+      "word": "Times"
+    },
+    {
+      "start": 69.86,
+      "end": 70.315,
+      "word": "diam-diam"
+    },
+    {
+      "start": 70.315,
+      "end": 70.77,
+      "word": "menulis"
+    },
+    {
+      "start": 70.77,
+      "end": 71.225,
+      "word": "ralat"
+    },
+    {
+      "start": 71.225,
+      "end": 71.68,
+      "word": "singkat."
+    },
+    {
+      "start": 72.12,
+      "end": 72.52,
+      "word": "Kami"
+    },
+    {
+      "start": 72.52,
+      "end": 72.92,
+      "word": "menyesali"
+    },
+    {
+      "start": 72.92,
+      "end": 73.32,
+      "word": "kesalahan"
+    },
+    {
+      "start": 73.32,
+      "end": 73.72,
+      "word": "tersebut."
+    }
+  ]
+}

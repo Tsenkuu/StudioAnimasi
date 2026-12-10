@@ -1,0 +1,11 @@
+node_modules/
+out/
+.env.studio.json
+voice/*.wav
+voice/*.mp3
+voice/generated.srt
+audio/out/
+audio/__pycache__/
+scripts/__pycache__/
+*.log
+.DS_Store

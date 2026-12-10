@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudioAnimasi — Pembuat Video 3D Stickman</title>
+  <style>
+    :root {
+      --bg: #0b0e14; --card: #141923; --card2: #1a2130; --border: #263044; --text: #eef2f8;
+      --muted: #93a0b8; --accent: #3b82f6; --accent2: #f59e0b; --ok: #10b981; --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 12px 22px; border-bottom: 1px solid var(--border); background: #10141d;
+      position: sticky; top: 0; z-index: 20;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .badge { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #1e293b; color: #93c5fd; font-weight: 600; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; background: #0b0e14; border: 1px solid var(--border); }
+    .pill.ok { color: #34d399; border-color: #065f46; }
+    .pill.no { color: #f87171; border-color: #7f1d1d; }
+    .stepper {
+      display: flex; gap: 8px; padding: 14px 22px 0; max-width: 1520px; margin: 0 auto; flex-wrap: wrap;
+    }
+    .step-btn {
+      flex: 1; min-width: 170px; text-align: left; padding: 11px 14px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .step-btn.active { background: #172554; border-color: var(--accent); color: #fff; }
+    .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; padding: 16px 22px 26px; max-width: 1520px; margin: 0 auto; }
+    @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .col { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    select, input[type=text], input[type=password], textarea {
+      background: #090c11; color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; font-family: inherit; width: 100%;
+    }
+    textarea { min-height: 170px; font-family: ui-monospace, Consolas, monospace; line-height: 1.45; resize: vertical; }
+    button {
+      background: #232a3a; color: var(--text); border: 1px solid #333d54; border-radius: 8px;
+      padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s;
+    }
+    button:hover { background: #2d364b; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: #2563eb; }
+    button.warn { background: #b45309; border-color: #d97706; color: #fff; }
+    button.ok { background: #059669; border-color: #10b981; color: #fff; }
+    video { width: 100%; max-height: 500px; border-radius: 10px; background: #000; display: block; }
+    audio { width: 100%; margin-top: 10px; }
+    .log {
+      background: #07090d; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #cbd5e1;
+      height: 170px; overflow-y: auto; white-space: pre-wrap;
+    }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; max-height: 300px; overflow-y: auto; }
+    .thumb { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; background: #0b0e14; }
+    .thumb img { width: 100%; height: 96px; object-fit: cover; display: block; }
+    .thumb span { display: block; padding: 5px 7px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hidden { display: none !important; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.82); z-index: 50; align-items: center; justify-content: center; padding: 20px; }
+    .modal.open { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; }
+    #imgModal img { max-width: 96vw; max-height: 92vh; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎬 StudioAnimasi <span class="badge" id="fmtBadge">9:16</span></h1>
+    <div class="row">
+      <span class="pill" id="voStatus">VO: -</span>
+      <span class="pill" id="wordsStatus">Kata: 0</span>
+      <span class="pill" id="mixStatus">Mix: -</span>
+      <button onclick="openSettings()">⚙ API & MCP</button>
+      <button class="warn" onclick="openRemotion()">Live 3D (Remotion)</button>
+    </div>
+  </header>
+
+  <div class="stepper">
+    <button class="step-btn active" id="tab1" onclick="goStep(1)">1. Ide & Pengaturan</button>
+    <button class="step-btn" id="tab2" onclick="goStep(2)">2. Naskah & Teks VO</button>
+    <button class="step-btn" id="tab3" onclick="goStep(3)">3. Buat VO & SRT</button>
+    <button class="step-btn" id="tab4" onclick="goStep(4)">4. Produksi & Render 2K</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <!-- STEP 1 -->
+      <div class="card" id="step1">
+        <h2><span>Langkah 1: Cari Ide & Atur Video Baru</span></h2>
+        <div class="col">
+          <label>Topik / Kata Kunci</label>
+          <input type="text" id="topicInput" placeholder="Contoh: fakta unik luar angkasa, misteri sejarah, eksperimen sains..." />
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div style="flex:1; min-width:140px;">
+            <label>Ukuran / Format</label>
+            <select id="wizFormat" onchange="setFormat(this.value)">
+              <option value="9:16">9:16 Vertikal (Shorts / TikTok / Reels)</option>
+              <option value="16:9">16:9 Landscape (YouTube)</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:120px;">
+            <label>Target Durasi</label>
+            <select id="wizDuration">
+              <option value="10 detik">10 detik (Hook cepat)</option>
+              <option value="30 detik">30 detik</option>
+              <option value="1 menit" selected>1 menit (Shorts Standar)</option>
+              <option value="3 menit">3 menit</option>
+              <option value="5 menit">5 menit</option>
+              <option value="10 menit">10 menit (Maksimal)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <div style="flex:1; min-width:160px;">
+            <label>Gaya Video</label>
+            <select id="wizStyle">
+              <option value="3D Stickman ala Ricks Clips (komedi & fakta)">3D Stickman ala Ricks Clips</option>
+              <option value="Edukasi Sains & Luar Angkasa">Edukasi Sains & Luar Angkasa</option>
+              <option value="Cerita Sejarah Unik & Ironis">Cerita Sejarah Unik & Ironis</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:150px;">
+            <label>AI Pembuat Ide/Naskah</label>
+            <select id="aiProvider">
+              <option value="gemini">Google AI Studio (Gemini)</option>
+              <option value="openai">OpenAI (ChatGPT)</option>
+              <option value="claude">Anthropic (Claude)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="primary" onclick="genIdeas()">✨ Cari 5 Ide Pakai AI</button>
+          <button onclick="copyIdeaPrompt()">📋 Salin Prompt ke Antigravity/ChatGPT/Claude</button>
+          <button class="ok" onclick="goStep(2)">Lanjut ke Naskah →</button>
+        </div>
+        <div class="col">
+          <label>Hasil Ide (pilih salah satu untuk Step 2)</label>
+          <textarea id="ideasBox" placeholder="Klik 'Cari 5 Ide Pakai AI' atau tulis ide Anda di sini..."></textarea>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="card hidden" id="step2">
+        <h2><span>Langkah 2: Buat & Edit Naskah</span></h2>
+        <div class="col">
+          <label>Ide Terpilih</label>
+          <input type="text" id="chosenIdea" placeholder="Tempel judul/ide yang Anda pilih..." />
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="primary" onclick="genScript()">✨ Buat Naskah + &lt;ekspresi&gt; Pakai AI</button>
+          <button onclick="saveScript()">💾 Simpan ke SCRIPT.md</button>
+          <button class="ok" onclick="goStep(3)">Lanjut ke Buat VO & SRT →</button>
+        </div>
+        <div class="col">
+          <label>Naskah Lengkap (SCRIPT.md)</label>
+          <textarea id="scriptBox" style="min-height:280px;"></textarea>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="card hidden" id="step3">
+        <h2><span>Langkah 3: Buat VO Audio & Subtitle (.srt)</span></h2>
+        <div class="row" style="margin-bottom:10px;">
+          <div style="flex:1; min-width:170px;">
+            <label>Provider TTS (Suara AI)</label>
+            <select id="ttsProvider">
+              <option value="gemini">Google AI Studio (Gemini TTS)</option>
+              <option value="elevenlabs">ElevenLabs TTS</option>
+              <option value="openai">OpenAI TTS</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:140px;">
+            <label>Nama / ID Suara (opsional)</label>
+            <input type="text" id="ttsVoice" placeholder="Kore / onyx / Voice ID" />
+          </div>
+        </div>
+        <div class="col">
+          <label>Teks VO yang Akan Dibacakan (bisa disalin dari naskah)</label>
+          <textarea id="voText" style="min-height:130px;" placeholder="Tempel teks VO di sini..."></textarea>
+        </div>
+        <div class="row" style="margin-bottom:14px;">
+          <button class="primary" onclick="genTTS()">🎙 Render VO + SRT Otomatis (TTS)</button>
+          <a id="dlSrt" href="/files/voice/generated.srt" download class="pill" style="text-decoration:none;color:#60a5fa;">⬇ Unduh generated.srt</a>
+        </div>
+        <hr style="border-color:var(--border); margin:12px 0;" />
+        <div class="col">
+          <label>Atau Unggah Rekaman VO Sendiri (.wav / .mp3)</label>
+          <input type="file" id="voFile" accept="audio/*" onchange="uploadVO()" />
+        </div>
+        <div class="col">
+          <label>Unggah File Subtitle (.srt)</label>
+          <input type="file" id="srtFile" accept=".srt,.txt" onchange="uploadSRT()" />
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button class="ok" onclick="goStep(4)">Lanjut ke Produksi & Render →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="card hidden" id="step4">
+        <h2><span>Langkah 4: Produksi Musik, Still, & Render 2K</span><span id="jobBadge" class="badge">Siap</span></h2>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="ok" onclick="runAction('audio')">1. ♪ Sintesis Musik & SFX</button>
+          <button onclick="runAction('preview')">3. ▶ Render Preview (0.5x)</button>
+          <button class="primary" onclick="runFinal()">4. ★ Render Final 2K</button>
+          <button onclick="runQA()">5. ✓ Jalankan QA</button>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input type="text" id="stillFrames" value="135,390,620,880,1200,1550,1920,2100" style="flex:1;" />
+          <button onclick="runStills()">2. 🖼 Render Still</button>
+        </div>
+        <div class="log" id="logBox">Siap menjalankan perintah produksi...</div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: PREVIEW & GALLERY -->
+    <div>
+      <div class="card">
+        <h2>
+          <span>Preview Video & Audio</span>
+          <select id="videoSelect" onchange="selectVideo()" style="width:auto; max-width:260px;"></select>
+        </h2>
+        <video id="player" controls playsinline></video>
+        <div class="row" style="margin-top:10px; justify-content: space-between;">
+          <span style="font-size:12px;color:var(--muted)" id="videoMeta">-</span>
+          <a id="downloadLink" href="#" download style="color:#60a5fa;font-size:13px;text-decoration:none;font-weight:600">⬇ Unduh Video</a>
+        </div>
+        <audio id="audioPlayer" controls></audio>
+      </div>
+
+      <div class="card">
+        <h2><span>Lembar Still & Hasil QA</span><button onclick="refresh()">↻ Segarkan</button></h2>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API & MCP SETTINGS MODAL -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-box">
+      <h2 style="margin-top:0; display:flex; justify-content:space-between; align-items:center;">
+        <span>⚙ Pengaturan AI API & MCP Server</span>
+        <button onclick="closeSettings()">✕</button>
+      </h2>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">Semua API Key disimpan secara lokal di <code>.env.studio.json</code> dan otomatis diabaikan oleh Git (tidak ikut ter-upload ke GitHub).</p>
+      <div class="col"><label>Google AI Studio (Gemini) API Key (Ide, Naskah & Gemini TTS)</label><input type="password" id="kGemini" placeholder="AIza..." /></div>
+      <div class="col"><label>ElevenLabs API Key (Suara VO Natural)</label><input type="password" id="kEleven" placeholder="sk_..." /></div>
+      <div class="col"><label>ElevenLabs Default Voice ID</label><input type="text" id="kElevenVoice" placeholder="21m00Tcm4TlvDq8ikWAM" /></div>
+      <div class="col"><label>OpenAI (ChatGPT) API Key (Ide, Naskah & OpenAI TTS)</label><input type="password" id="kOpenai" placeholder="sk-..." /></div>
+      <div class="col"><label>Anthropic (Claude) API Key (Ide & Naskah)</label><input type="password" id="kClaude" placeholder="sk-ant-..." /></div>
+      <div class="row" style="margin: 12px 0;">
+        <button class="primary" onclick="saveApiKeys()">💾 Simpan API Keys</button>
+      </div>
+      <hr style="border-color:var(--border); margin:14px 0;" />
+      <label>Konfigurasi MCP Server (untuk Antigravity, Claude Desktop, atau ChatGPT MCP)</label>
+      <textarea id="mcpBox" style="min-height:125px; margin-top:6px;" readonly></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button onclick="navigator.clipboard.writeText(document.getElementById('mcpBox').value); alert('Config MCP disalin!')">📋 Salin Config MCP</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="imgModal" onclick="this.classList.remove('open')"><img id="modalImg" src="" /></div>
+
+  <script>
+    let state = null;
+    async function api(url, opts) { const r = await fetch(url, opts); return r.json(); }
+
+    function goStep(n) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('step' + i).classList.toggle('hidden', i !== n);
+        document.getElementById('tab' + i).classList.toggle('active', i === n);
+      }
+    }
+
+    async function refresh() {
+      state = await api('/api/state');
+      document.getElementById('fmtBadge').textContent = state.format;
+      document.getElementById('wizFormat').value = state.format;
+
+      const voEl = document.getElementById('voStatus');
+      voEl.textContent = state.hasVoice ? 'VO: Siap' : 'VO: Belum';
+      voEl.className = 'pill ' + (state.hasVoice ? 'ok' : 'no');
+
+      const wEl = document.getElementById('wordsStatus');
+      wEl.textContent = `Kata: ${state.wordsCount}`;
+      wEl.className = 'pill ' + (state.wordsCount > 0 ? 'ok' : 'no');
+
+      const mEl = document.getElementById('mixStatus');
+      mEl.textContent = state.hasMix ? 'Mix: Siap' : 'Mix: Belum';
+      mEl.className = 'pill ' + (state.hasMix ? 'ok' : 'no');
+
+      const sel = document.getElementById('videoSelect');
+      const prevVal = sel.value;
+      sel.innerHTML = state.videos.map(v => `<option value="${v.path}">${v.name} (${v.sizeMB} MB)</option>`).join('');
+      if (prevVal && state.videos.some(v => v.path === prevVal)) sel.value = prevVal;
+      if (sel.value) selectVideo(false);
+
+      const ap = document.getElementById('audioPlayer');
+      if (state.hasMix && !ap.src) ap.src = '/files/audio/out/mix.wav';
+
+      const sb = document.getElementById('scriptBox');
+      if (!sb.matches(':focus')) sb.value = state.script;
+
+      document.getElementById('thumbs').innerHTML = state.images.map(im =>
+        `<div class="thumb" onclick="openImg('/files/${im.path}')"><img src="/files/${im.path}" loading="lazy"/><span>${im.name}</span></div>`
+      ).join('');
+
+      document.getElementById('mcpBox').value = JSON.stringify(state.mcpConfig, null, 2);
+
+      if (state.job) {
+        const jb = document.getElementById('jobBadge');
+        jb.textContent = state.job.status === 'running' ? `Berjalan: ${state.job.name}` : `${state.job.name}: ${state.job.status}`;
+        const lb = document.getElementById('logBox');
+        lb.textContent = state.job.log.join('\n');
+        lb.scrollTop = lb.scrollHeight;
+      }
+    }
+
+    function selectVideo(reload = true) {
+      const p = document.getElementById('videoSelect').value;
+      const v = state.videos.find(x => x.path === p);
+      const pl = document.getElementById('player');
+      if (reload || !pl.src.endsWith(p)) pl.src = '/files/' + p;
+      document.getElementById('downloadLink').href = '/files/' + p;
+      document.getElementById('videoMeta').textContent = v ? `${v.path} • ${v.sizeMB} MB` : '';
+    }
+    function openImg(src) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('imgModal').classList.add('open');
+    }
+    async function setFormat(format) {
+      await api('/api/format', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ format }) });
+      refresh();
+    }
+    async function genIdeas() {
+      const r = await api('/api/ai/ideas', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          provider: document.getElementById('aiProvider').value,
+          topic: document.getElementById('topicInput').value,
+          duration: document.getElementById('wizDuration').value,
+          style: document.getElementById('wizStyle').value,
+          format: document.getElementById('wizFormat').value,
+        })
+      });
+      if (r.error) return alert(r.error);
+      document.getElementById('ideasBox').value = r.text;
+    }
+    function copyIdeaPrompt() {
+      const p = `Buatkan 5 ide video animasi "${document.getElementById('wizStyle').value}" format ${document.getElementById('wizFormat').value} durasi ${document.getElementById('wizDuration').value} tentang: ${document.getElementById('topicInput').value || 'fakta unik sains/sejarah'}. Sertakan hook 1 kalimat dan fakta nyata.`;
+      navigator.clipboard.writeText(p);
+      alert('Prompt disalin! Anda bisa langsung tempel ke Antigravity, ChatGPT, atau Claude.');
+    }
+    async function genScript() {
+      const idea = document.getElementById('chosenIdea').value || document.getElementById('ideasBox').value;
+      const r = await api('/api/ai/script', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          provider: document.getElementById('aiProvider').value,
+          idea,
+          duration: document.getElementById('wizDuration').value,
+          style: document.getElementById('wizStyle').value,
+          format: document.getElementById('wizFormat').value,
+        })
+      });
+      if (r.error) return alert(r.error);
+      document.getElementById('scriptBox').value = r.text;
+      document.getElementById('voText').value = r.text;
+    }
+    async function saveScript() {
+      await api('/api/script', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ script: document.getElementById('scriptBox').value }) });
+      alert('Naskah tersimpan ke SCRIPT.md!');
+    }
+    async function genTTS() {
+      const text = document.getElementById('voText').value || document.getElementById('scriptBox').value;
+      const r = await api('/api/tts', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          provider: document.getElementById('ttsProvider').value,
+          text,
+          voice: document.getElementById('ttsVoice').value.trim(),
+        })
+      });
+      if (r.error) return alert(r.error);
+      alert(`VO & SRT selesai dibuat! Durasi: ${r.durationSec} detik (${r.wordsCount} kata).`);
+      refresh();
+    }
+    async function uploadVO() {
+      const f = document.getElementById('voFile').files[0]; if (!f) return;
+      const ext = '.' + (f.name.split('.').pop() || 'wav');
+      const r = await api('/api/upload-vo?ext=' + encodeURIComponent(ext), { method: 'POST', body: f });
+      alert(r.ok ? 'VO berhasil dikonversi ke voice/voice.wav!' : 'Gagal: ' + r.error);
+      refresh();
+    }
+    async function uploadSRT() {
+      const f = document.getElementById('srtFile').files[0]; if (!f) return;
+      const r = await api('/api/upload-srt', { method: 'POST', body: await f.text() });
+      alert(r.ok ? `SRT berhasil diproses (${r.wordsCount} kata)!` : 'Gagal');
+      refresh();
+    }
+    async function runAction(action, extra = {}) {
+      const r = await api('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action, ...extra }) });
+      if (r.error) alert(r.error);
+      refresh();
+    }
+    function runStills() { runAction('stills', { frames: document.getElementById('stillFrames').value }); }
+    function runFinal() {
+      const name = prompt('Nama file output 2K:', 'Final_Studio_2K.mp4');
+      if (name) runAction('final', { filename: name });
+    }
+    function runQA() { runAction('qa', { video: document.getElementById('videoSelect').value || 'out/Goddard_Roket_2K.mp4' }); }
+    async function openRemotion() {
+      const r = await api('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'remotion' }) });
+      if (r.url) setTimeout(() => window.open(r.url, '_blank'), 1200);
+    }
+    async function openSettings() {
+      const k = await api('/api/keys');
+      document.getElementById('kGemini').value = k.geminiKey || '';
+      document.getElementById('kEleven').value = k.elevenlabsKey || '';
+      document.getElementById('kElevenVoice').value = k.elevenVoiceId || '21m00Tcm4TlvDq8ikWAM';
+      document.getElementById('kOpenai').value = k.openaiKey || '';
+      document.getElementById('kClaude').value = k.anthropicKey || '';
+      document.getElementById('settingsModal').classList.add('open');
+    }
+    function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+    async function saveApiKeys() {
+      await api('/api/keys', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          geminiKey: document.getElementById('kGemini').value.trim(),
+          elevenlabsKey: document.getElementById('kEleven').value.trim(),
+          elevenVoiceId: document.getElementById('kElevenVoice').value.trim(),
+          openaiKey: document.getElementById('kOpenai').value.trim(),
+          anthropicKey: document.getElementById('kClaude').value.trim(),
+        })
+      });
+      alert('API Keys tersimpan aman secara lokal!');
+      closeSettings();
+    }
+
+    refresh();
+    setInterval(() => { if (state?.job?.status === 'running') refresh(); }, 1200);
+  </script>
+</body>
+</html>
