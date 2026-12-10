@@ -110,13 +110,13 @@ function getFormat() {
   return m ? m[1] : "9:16";
 }
 
-function startJob(name, cmd, args, cwd = ROOT, nodeId = null) {
+function startJob(name, cmd, args, cwd = ROOT, nodeId = null, extraEnv = {}) {
   if (activeJob && activeJob.status === "running") {
     return { ok: false, error: `Tugas "${activeJob.name}" masih berjalan.` };
   }
   const job = { id: Date.now(), name, nodeId, status: "running", log: [`$ ${cmd} ${args.join(" ")}`], code: null, startedAt: Date.now() };
   activeJob = job;
-  const child = spawn(cmd, args, { cwd, shell: true });
+  const child = spawn(cmd, args, { cwd, shell: true, env: { ...process.env, ...extraEnv } });
   const pushLog = (chunk) => {
     const lines = chunk.toString().split(/\r?\n/).filter(Boolean);
     for (const l of lines) {
@@ -192,6 +192,7 @@ const server = http.createServer(async (req, res) => {
         path.join(ROOT, "out"),
         path.join(ROOT, "audio", "out"),
         path.join(ROOT, "voice"),
+        path.join(ROOT, "assets"),
         path.join(ROOT, "graphify-out"),
       ];
       if (!allowed.some((d) => target.startsWith(d))) {
@@ -248,24 +249,51 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === "/api/ai/ideas" && req.method === "POST") {
-      const { provider, topic, duration, style, format } = JSON.parse((await readBody(req)).toString("utf8"));
-      const prompt = `Berikan 5 ide cerita animasi pendek bergaya "${style}" (format ${format}, durasi sekitar ${duration}) tentang topik: "${topic || "fakta unik sejarah atau sains"}".
+      const { provider, topic, duration, style, format, refs } = JSON.parse((await readBody(req)).toString("utf8"));
+      const keys = loadKeys(ROOT);
+      const hasKey = (provider === "gemini" && keys.geminiKey) || (provider === "openai" && keys.openaiKey) || (provider === "claude" && keys.anthropicKey);
+      if (!hasKey) {
+        return sendJson(res, 200, {
+          ok: true,
+          text: `[Mode Default Sistem - Tanpa API Key]\n1. Eksperimen Roket Kebun Kubis (${duration}, ${format})\n   Hook: Roket pertama di dunia cuma terbang 2,5 detik sebelum menancap di kebun kubis!\n2. Misteri Kecepatan Lepas Bumi\n   Hook: Kenapa roket harus melaju 40.000 km/jam untuk keluar dari Bumi?\n${refs ? `\nReferensi terhubung:\n${refs}` : ""}`,
+        });
+      }
+      const prompt = `Berikan 5 ide cerita animasi pendek bergaya "${style}" (format ${format}, durasi sekitar ${duration}) tentang topik: "${topic || "fakta unik sejarah atau sains"}".${refs ? `\nGunakan referensi terhubung berikut:\n${refs}` : ""}
 Untuk setiap ide, tulis: Judul singkat, Hook 1 kalimat yang bikin penasaran, dan Fakta nyata utamanya. Gunakan Bahasa Indonesia yang santai dan menarik.`;
-      const text = await generateText({ provider, keys: loadKeys(ROOT), prompt });
+      const text = await generateText({ provider, keys, prompt });
       return sendJson(res, 200, { ok: true, text });
     }
 
     if (p === "/api/ai/script" && req.method === "POST") {
-      const { provider, idea, duration, style, format } = JSON.parse((await readBody(req)).toString("utf8"));
+      const { provider, idea, duration, style, format, refs } = JSON.parse((await readBody(req)).toString("utf8"));
+      const keys = loadKeys(ROOT);
+      const hasKey = (provider === "gemini" && keys.geminiKey) || (provider === "openai" && keys.openaiKey) || (provider === "claude" && keys.anthropicKey);
+      if (!hasKey) {
+        return sendJson(res, 200, {
+          ok: true,
+          text: `# Naskah Default Sistem (${duration}, ${format})\n\n<datar> Tahukah kamu? Roket luar angkasa pertama di dunia cuma terbang dua setengah detik, lalu jatuh ke kebun kubis.\n<semangat> Namun dari kegagalan kecil itulah manusia akhirnya bisa mendarat di Bulan.${refs ? `\n\n## Referensi Terhubung\n${refs}` : ""}`,
+        });
+      }
       const prompt = `Tulis naskah Voice-Over lengkap Bahasa Indonesia untuk video animasi "${style}" (format ${format}, target durasi ${duration}).
-Topik/Ide: ${idea}
+Topik/Ide: ${idea}${refs ? `\nReferensi visual/karakter/video terhubung:\n${refs}` : ""}
 Aturan:
 - Kecepatan bicara ~2.8 kata/detik.
 - Sertakan tag ekspresi di awal kalimat seperti <datar>, <semangat>, <kaget>, <heran>, <ironis>, <serius>, <santai>.
 - Ikuti alur: 1) Hook singkat, 2) Latar, 3) Eskalasi, 4) Momen gagal/kejutan, 5) Penjelasan singkat, 6) Penutup twist.
 - Tulis juga tabel fakta & sumber singkat di bagian atas (format Markdown).`;
-      const text = await generateText({ provider, keys: loadKeys(ROOT), prompt });
+      const text = await generateText({ provider, keys, prompt });
       return sendJson(res, 200, { ok: true, text });
+    }
+
+    if (p === "/api/upload-asset" && req.method === "POST") {
+      const buf = await readBody(req);
+      const kind = url.searchParams.get("kind") === "video" ? "vid" : "img";
+      const ext = (url.searchParams.get("ext") || (kind === "video" ? ".mp4" : ".png")).replace(/[^a-zA-Z0-9.]/g, "");
+      const assetsDir = path.join(ROOT, "assets");
+      fs.mkdirSync(assetsDir, { recursive: true });
+      const fname = `${kind}_${Date.now()}${ext}`;
+      fs.writeFileSync(path.join(assetsDir, fname), buf);
+      return sendJson(res, 200, { ok: true, path: `assets/${fname}` });
     }
 
     if (p === "/api/tts" && req.method === "POST") {
@@ -314,6 +342,10 @@ Aturan:
         return sendJson(res, 200, startJob("Render Still Uji Coba", "node", ["scripts/stills.mjs", "out/studio_stills/v_", frames, "0.5"], ROOT, body.nodeId || "render"));
       }
       if (action === "preview") return sendJson(res, 200, startJob("Render Preview (0.5x)", "node", ["scripts/render.mjs", "out/preview_studio.mp4", "0.5"], ROOT, body.nodeId || "render"));
+      if (action === "test5s") {
+        fs.mkdirSync(path.join(ROOT, "out", "test5s"), { recursive: true });
+        return sendJson(res, 200, startJob("Test Render 5 Detik (Mode Sistem)", "node", ["scripts/render.mjs", "out/test5s/Test_5s_Default.mp4", "0.5"], ROOT, body.nodeId || "render", { FILM_MAXFRAMES: "150" }));
+      }
       if (action === "final") {
         const name = (body.filename || "Final_Studio_2K.mp4").replace(/[^a-zA-Z0-9_.-]/g, "");
         return sendJson(res, 200, startJob("Render Final 2K", "node", ["scripts/render.mjs", `out/${name}`, "4/3"], ROOT, body.nodeId || "render"));

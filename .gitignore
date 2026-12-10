@@ -1,5 +1,6 @@
 node_modules/
 out/
+assets/
 graphify-out/
 studio/board.json
 .env.studio.json

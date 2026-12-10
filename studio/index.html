@@ -28,10 +28,15 @@
     #wires {
       position: absolute; inset: 0; width: 4000px; height: 3000px; pointer-events: none; overflow: visible;
     }
-    .wire {
-      fill: none; stroke: #94a3b8; stroke-width: 3; pointer-events: stroke; cursor: pointer; transition: stroke .15s;
+    .wire-hit {
+      fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer;
     }
-    .wire:hover { stroke: var(--err); stroke-width: 4; }
+    .wire {
+      fill: none; stroke: #94a3b8; stroke-width: 3; pointer-events: none; transition: stroke .15s;
+    }
+    .wire-group:hover .wire { stroke: var(--err); stroke-width: 4; }
+    .wire-del { opacity: 0; pointer-events: none; transition: opacity .15s; }
+    .wire-group:hover .wire-del { opacity: 1; pointer-events: auto; cursor: pointer; }
     .wire.active {
       stroke: var(--miro-blue); stroke-width: 3.5; stroke-dasharray: 10 6;
       animation: flow 0.7s linear infinite;
@@ -183,6 +188,8 @@
     <button onclick="addNode('idea')">💡 Ide & Ukuran</button>
     <button onclick="addNode('script')">📝 Naskah & VO</button>
     <button onclick="addNode('voice')">🎙 Buat VO & SRT</button>
+    <button onclick="addNode('image')">🖼 Gambar Ref</button>
+    <button onclick="addNode('video')">🎞 Video Ref</button>
     <button onclick="addNode('audio')">🎵 Musik & SFX</button>
     <button onclick="addNode('render')">🎬 Render & QA</button>
     <button onclick="addNode('preview')">📺 Preview Video</button>
@@ -347,6 +354,8 @@
         idea: { icon: "💡", title: "1. Ide & Pengaturan" },
         script: { icon: "📝", title: "2. Naskah & <ekspresi>" },
         voice: { icon: "🎙", title: "3. Buat VO & SRT" },
+        image: { icon: "🖼", title: "Gambar Referensi / Karakter" },
+        video: { icon: "🎞", title: "Video Referensi / Klip" },
         audio: { icon: "🎵", title: "4. Musik & SFX" },
         render: { icon: "🎬", title: "5. Render & QA" },
         preview: { icon: "📺", title: "6. Preview Video" },
@@ -366,7 +375,7 @@
           </div>
           <div style="flex:1"><label>Durasi</label>
             <select onchange="board.data.duration=this.value;saveBoardLocal()">
-              ${['10 detik','30 detik','1 menit','3 menit','5 menit','10 menit'].map(x => `<option ${d.duration===x?'selected':''}>${x}</option>`).join('')}
+              ${['5 detik (Test)','10 detik','30 detik','1 menit','3 menit','5 menit','10 menit'].map(x => `<option ${d.duration===x?'selected':''}>${x}</option>`).join('')}
             </select>
           </div>
         </div>
@@ -382,6 +391,26 @@
           <button onclick="copyIdeaPrompt()">📋 Salin Prompt</button>
         </div>
         <textarea class="code" placeholder="Hasil ide muncul di sini..." oninput="board.data.ideas=this.value;saveBoardLocal()">${esc(d.ideas)}</textarea>
+      `;
+      if (n.type === 'image') return `
+        <div><label>Kegunaan Gambar</label>
+          <select onchange="updateNodeData('${n.id}','role',this.value)">
+            ${['Karakter Utama','Karakter Pendukung','Latar / Dunia 3D','Gaya Visual','Properti'].map(x => `<option ${(n.role||'Karakter Utama')===x?'selected':''}>${x}</option>`).join('')}
+          </select>
+        </div>
+        <div><label>Keterangan untuk AI</label><input type="text" value="${esc(n.note||'')}" placeholder="Contoh: pakai topi koboi, warna baju biru..." oninput="updateNodeData('${n.id}','note',this.value)" /></div>
+        <label style="margin:0;">Unggah Gambar: <input type="file" accept="image/*" onchange="uploadAsset('${n.id}','image',this)" /></label>
+        ${n.src ? `<img src="/files/${n.src}" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />` : '<div style="padding:14px;text-align:center;background:#f8fafc;border:1px dashed var(--border);border-radius:8px;color:var(--muted);">Belum ada gambar</div>'}
+      `;
+      if (n.type === 'video') return `
+        <div><label>Kegunaan Video</label>
+          <select onchange="updateNodeData('${n.id}','role',this.value)">
+            ${['Referensi Gaya & Pace','Referensi Gerakan Kamera','Klip B-Roll / Latar'].map(x => `<option ${(n.role||'Referensi Gaya & Pace')===x?'selected':''}>${x}</option>`).join('')}
+          </select>
+        </div>
+        <div><label>Keterangan untuk AI</label><input type="text" value="${esc(n.note||'')}" placeholder="Contoh: tiru transisi cepat di detik 0-3..." oninput="updateNodeData('${n.id}','note',this.value)" /></div>
+        <label style="margin:0;">Unggah Video: <input type="file" accept="video/*" onchange="uploadAsset('${n.id}','video',this)" /></label>
+        ${n.src ? `<video controls src="/files/${n.src}" style="width:100%;max-height:140px;border-radius:8px;background:#000;"></video>` : '<div style="padding:14px;text-align:center;background:#f8fafc;border:1px dashed var(--border);border-radius:8px;color:var(--muted);">Belum ada video</div>'}
       `;
       if (n.type === 'script') return `
         <div><label>Ide Terpilih</label><input type="text" value="${esc(d.chosenIdea)}" placeholder="Judul ide..." oninput="board.data.chosenIdea=this.value;saveBoardLocal()" /></div>
@@ -420,7 +449,8 @@
         <div><label>Frame Still Uji Coba</label><input type="text" value="${esc(d.frames)}" oninput="board.data.frames=this.value;saveBoardLocal()" /></div>
         <div class="row">
           <button onclick="runAction('stills',{frames:board.data.frames,nodeId:'${n.id}'})">🖼 Still</button>
-          <button onclick="runAction('preview',{nodeId:'${n.id}'})">▶ Preview 0.5x</button>
+          <button class="warn" onclick="runAction('test5s',{nodeId:'${n.id}'})">⚡ Test 5 Detik (Default)</button>
+          <button onclick="runAction('preview',{nodeId:'${n.id}'})">▶ Preview</button>
           <button class="primary" onclick="runNode('${n.id}')">★ Final 2K</button>
           <button onclick="runAction('qa',{video:document.getElementById('videoSelect')?.value||'out/Goddard_Roket_2K.mp4',nodeId:'${n.id}'})">✓ QA</button>
         </div>
@@ -454,13 +484,14 @@
         el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
         const stLabel = n.status === 'running' ? '⚡ Berjalan...' : n.status === 'done' ? '✓ Selesai' : n.status === 'error' ? '✕ Error' : 'Siap';
         el.innerHTML = `
-          <div class="port in" title="Hubungkan masuk" onclick="portIn('${n.id}')"></div>
-          <div class="port out ${linkFrom === n.id ? 'linking' : ''}" title="Klik untuk hubungkan ke node lain" onclick="portOut('${n.id}')"></div>
+          <div class="port in" title="Lepas atau klik untuk sambungkan masuk" onmouseup="portIn('${n.id}')" onclick="portIn('${n.id}')"></div>
+          <div class="port out ${linkFrom === n.id ? 'linking' : ''}" title="Seret atau klik untuk sambungkan keluar" onmousedown="startLink(event,'${n.id}')" onclick="portOut('${n.id}')"></div>
           <div class="node-head">
             <span class="node-title">${m.icon} ${m.title}</span>
             <div class="row" style="gap:4px;">
               <span class="node-status">${stLabel}</span>
-              <button style="padding:2px 6px;font-size:10px;" onclick="removeNode('${n.id}')">✕</button>
+              <button style="padding:2px 6px;font-size:10px;" title="Putus semua kabel node ini" onclick="disconnectNode('${n.id}')">🔗✕</button>
+              <button style="padding:2px 6px;font-size:10px;" title="Hapus kartu" onclick="removeNode('${n.id}')">✕</button>
             </div>
           </div>
           <div class="node-body">${nodeInnerHtml(n)}</div>
@@ -509,8 +540,17 @@
         if (!a || !b) continue;
         const x1 = a.x + 330, y1 = a.y + 59, x2 = b.x, y2 = b.y + 59;
         const dx = Math.max(60, Math.abs(x2 - x1) * 0.5);
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const dStr = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
         const act = (a.status === 'running' || b.status === 'running') ? 'active' : '';
-        paths += `<path class="wire ${act}" d="M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}" onclick="removeEdge(${i})" title="Klik untuk putus kabel"/>`;
+        paths += `<g class="wire-group" onclick="removeEdge(${i})">
+          <path class="wire-hit" d="${dStr}" />
+          <path class="wire ${act}" d="${dStr}" />
+          <g class="wire-del" transform="translate(${mx},${my})">
+            <circle r="11" fill="#ef4444" stroke="#fff" stroke-width="2" />
+            <text text-anchor="middle" dy="4" fill="#fff" font-size="12" font-weight="bold">✕</text>
+          </g>
+        </g>`;
       }
       if (linkFrom) {
         const a = board.nodes.find(n => n.id === linkFrom);
@@ -522,6 +562,7 @@
       svg.innerHTML = paths;
     }
 
+    function startLink(ev, id) { ev.stopPropagation(); linkFrom = id; renderWires(); }
     function portOut(id) { linkFrom = (linkFrom === id) ? null : id; renderBoard(); }
     function portIn(id) {
       if (linkFrom && linkFrom !== id && !board.edges.some(e => e.from === linkFrom && e.to === id)) {
@@ -529,6 +570,28 @@
         saveBoardLocal();
       }
       linkFrom = null; renderBoard();
+    }
+    function disconnectNode(id) {
+      board.edges = board.edges.filter(e => e.from !== id && e.to !== id);
+      saveBoardLocal(); renderWires();
+    }
+    function updateNodeData(id, key, val) {
+      const n = board.nodes.find(x => x.id === id);
+      if (n) { n[key] = val; saveBoardLocal(); }
+    }
+    async function uploadAsset(id, kind, inp) {
+      const f = inp.files[0]; if (!f) return;
+      const ext = '.' + (f.name.split('.').pop() || (kind === 'video' ? 'mp4' : 'png'));
+      const r = await api(`/api/upload-asset?kind=${kind}&ext=${encodeURIComponent(ext)}`, { method: 'POST', body: f });
+      if (r.error) return alert(r.error);
+      updateNodeData(id, 'src', r.path);
+      renderBoard();
+    }
+    function getConnectedRefs(nodeId) {
+      return board.edges.filter(e => e.to === nodeId).map(e => board.nodes.find(n => n.id === e.from))
+        .filter(n => n && (n.type === 'image' || n.type === 'video'))
+        .map(n => `- [${n.type.toUpperCase()}: ${n.role || 'Referensi'}] ${n.note || '(tanpa keterangan)'} (${n.src || 'belum diunggah'})`)
+        .join('\n');
     }
     function removeEdge(idx) { board.edges.splice(idx, 1); saveBoardLocal(); renderWires(); }
     function addNode(type) {
@@ -558,7 +621,7 @@
         if (n.type === 'idea') {
           const r = await api('/api/ai/ideas', {
             method: 'POST', headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({ provider: board.data.provider, topic: board.data.topic, duration: board.data.duration, style: board.data.style, format: state.format })
+            body: JSON.stringify({ provider: board.data.provider, topic: board.data.topic, duration: board.data.duration, style: board.data.style, format: state.format, refs: getConnectedRefs(n.id) })
           });
           if (r.error) throw new Error(r.error);
           board.data.ideas = r.text; n.status = 'done'; saveBoardLocal(); renderBoard(); return true;
@@ -566,7 +629,7 @@
         if (n.type === 'script') {
           const r = await api('/api/ai/script', {
             method: 'POST', headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({ provider: board.data.provider, idea: board.data.chosenIdea || board.data.ideas, duration: board.data.duration, style: board.data.style, format: state.format })
+            body: JSON.stringify({ provider: board.data.provider, idea: board.data.chosenIdea || board.data.ideas, duration: board.data.duration, style: board.data.style, format: state.format, refs: getConnectedRefs(n.id) })
           });
           if (r.error) throw new Error(r.error);
           state.script = r.text; board.data.voText = r.text;

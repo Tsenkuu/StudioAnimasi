@@ -1,18 +1,18 @@
 # 🎬 StudioAnimasi — Papan Kerja Visual (Mirip Miro) untuk Video 3D Stickman
 
 > Buat video animasi pendek maupun panjang bergaya **tokoh stickman 2D di dunia 3D berwarna** (seperti *Ricks Clips*) lewat **Papan Kerja Visual Interaktif (mirip Miro)**!
-> Seret kartu proses, hubungkan alurnya dengan kabel, pantau proses AI berjalan secara langsung (*live*), tambah *Sticky Note*, dan hemat token AI dengan **Graphify Knowledge Graph**.
+> Seret kartu proses, tambah **Gambar & Video Referensi**, hubungkan alurnya dengan kabel, pantau proses AI berjalan secara langsung (*live*), tambah *Sticky Note*, dan hemat token AI dengan **Graphify Knowledge Graph**.
 
 ---
 
 ## ✨ Fitur Utama
 
 1. **Papan Kerja Visual Seperti Miro (`http://127.0.0.1:3456`)**
-   - **Kanvas Tak Terbatas (*Pan & Zoom*)**: Geser papan bebas dan perbesar/perkecil dengan *scroll* mouse.
+   - **Kanvas Dot-Grid Tak Terbatas (*Pan & Zoom*)**: Geser papan bebas dan perbesar/perkecil dengan *scroll* mouse.
    - **Blank Board & Sticky Notes**: Kosongkan papan kapan saja (`⬜ Blank Board`) atau tempel catatan kuning (`🟨 Sticky Note`).
-   - **Koneksi Alur Kerja (*Node & Wire*)**: Hubungkan satu proses ke proses berikutnya (klik titik kanan → titik kiri).
-   - **Animasi Proses AI Langsung**: Saat AI atau render berjalan, kartu yang aktif menyala biru dan kabel alurnya bergerak animasi!
-   - **Jalankan Sekaligus**: Klik **▶ Jalankan Alur Terhubung** untuk menjalankan seluruh proses dari Ide → Naskah → VO → Musik/SFX → Render 2K.
+   - **Kartu Gambar & Video Referensi**: Tambah `🖼 Gambar Ref` (untuk karakter baru, latar 3D, gaya visual, atau properti) dan `🎞 Video Ref` (untuk referensi gaya/gerakan kamera/klip B-Roll) lengkap dengan keterangan untuk AI.
+   - **Koneksi & Putus Kabel Mudah**: Seret atau klik titik kanan → titik kiri untuk menghubungkan proses. Arahkan kursor ke kabel lalu klik **`✕`** (atau tombol `🔗✕` di kartu) untuk memutus koneksi.
+   - **Mode Default / Test Cepat 5 Detik**: Jika belum memasukkan VO atau API Key, klik **⚡ Test 5 Detik (Default)** di kartu Render untuk langsung menguji render video 5 detik mode sistem.
 
 2. **Multi-AI & Text-to-Speech (TTS)**
    - **Pembuat Ide & Naskah**: **Google AI Studio (Gemini)**, **OpenAI (ChatGPT)**, atau **Anthropic (Claude)**.
@@ -26,26 +26,48 @@
 
 ---
 
-## 🛠️ Persiapan Awal (Sekali Saja)
+## 🛠️ Cara Pasang & Menjalankan (Windows & Linux)
 
-Pastikan di komputer Anda sudah terpasang:
-1. **Node.js 20+** — [nodejs.org](https://nodejs.org/)
-2. **Python 3.10+** — [python.org](https://python.org/)
-3. **FFmpeg** — di Windows: `winget install Gyan.FFmpeg`
+### A. Di Windows (10 / 11)
+1. **Install prasyarat**:
+   - **Node.js 20+**: unduh dari [nodejs.org](https://nodejs.org/) atau jalankan `winget install OpenJS.NodeJS.LTS`
+   - **Python 3.10+**: unduh dari [python.org](https://www.python.org/) atau `winget install Python.Python.3.12`
+   - **FFmpeg**: jalankan `winget install Gyan.FFmpeg`
+2. **Clone repo & install paket**:
+   ```powershell
+   git clone https://github.com/Tsenkuu/StudioAnimasi.git
+   cd StudioAnimasi
+   npm install
+   python -m pip install numpy scipy graphifyy
+   ```
+3. **Jalankan Web Studio**:
+   - **Klik ganda `start-studio.bat`**, atau jalankan `npm run web-studio` lalu buka `http://127.0.0.1:3456`.
 
-Install dependensi proyek:
-
-```bash
-npm install
-python -m pip install numpy scipy graphifyy
-```
-
----
-
-## 🚀 Cara Menjalankan Studio
-
-- **Windows (Paling Mudah)**: Klik ganda **`start-studio.bat`** → browser terbuka ke `http://127.0.0.1:3456`.
-- **Terminal**: `npm run web-studio`
+### B. Di Linux (Ubuntu / Debian / Arch)
+1. **Install prasyarat**:
+   - **Ubuntu / Debian**:
+     ```bash
+     sudo apt update
+     sudo apt install -y nodejs npm python3 python3-pip ffmpeg git
+     ```
+   - **Arch Linux**:
+     ```bash
+     sudo pacman -S nodejs npm python python-pip ffmpeg git
+     ```
+2. **Clone repo & install paket**:
+   ```bash
+   git clone https://github.com/Tsenkuu/StudioAnimasi.git
+   cd StudioAnimasi
+   npm install
+   python3 -m pip install --user numpy scipy graphifyy
+   ```
+3. **Jalankan Web Studio**:
+   ```bash
+   chmod +x start-studio.sh
+   ./start-studio.sh
+   # atau: npm run web-studio
+   ```
+   Lalu buka `http://127.0.0.1:3456` di browser.
 
 ---
 
@@ -53,21 +75,17 @@ python -m pip install numpy scipy graphifyy
 
 ```mermaid
 flowchart LR
+    R["🖼 Gambar / 🎞 Video Ref<br/>(Karakter, Latar, Gaya)"] --> A
     A["💡 1. Ide & Ukuran<br/>(9:16 / 16:9, Durasi)"] --> B["📝 2. Naskah & VO<br/>(Gemini/ChatGPT/Claude)"]
     B --> C["🎙 3. Buat VO & SRT<br/>(TTS / Upload Sendiri)"]
     C --> D["🎵 4. Musik & SFX<br/>(Ducking Otomatis)"]
-    D --> E["🎬 5. Render & QA<br/>(Still, Preview, 2K)"]
+    D --> E["🎬 5. Render & QA<br/>(Test 5s / Still / 2K)"]
     E --> F["📺 6. Preview Video<br/>(Tonton & Unduh)"]
 ```
 
-1. **Atur API Key (Opsional)**: Klik **⚙ API & MCP** di kanan atas, isi API Key Google AI Studio / ElevenLabs / OpenAI / Claude. Semua key disimpan aman di `.env.studio.json` (tidak ikut ke GitHub).
-2. **Buat Video Baru**:
-   - Isi topik di kartu **💡 1. Ide & Pengaturan**, pilih ukuran (`9:16` untuk Shorts/TikTok, `16:9` untuk YouTube) dan durasi.
-   - Klik **▶ Jalankan Alur Terhubung** di atas papan (atau jalankan kartu satu per satu dengan tombol `▶` di tiap kartu).
-   - Pantau kartu yang menyala dan log di panel kanan (**📋 Log & Galeri**).
-3. **Kustomisasi Papan**:
-   - Tarik kartu ke posisi mana saja, tambah kartu dari bilah kiri, atau klik **⬜ Blank Board** untuk menyusun alur dari nol.
-   - Klik **🧠 Graphify (Hemat Token)** untuk melihat peta pengetahuan proyek secara visual di `graph.html`.
+1. **Atur API Key (Opsional)**: Klik **⚙ API & MCP** di kanan atas untuk mengisi API Key Google AI Studio / ElevenLabs / OpenAI / Claude. (Jika belum punya API Key, sistem tetap bisa dijalankan dalam **Mode Default**!).
+2. **Tambah Referensi (Opsional)**: Tambah kartu **🖼 Gambar Ref** atau **🎞 Video Ref**, unggah file, isi kegunaan & keterangan, lalu hubungkan kabelnya ke kartu **Ide** atau **Naskah**.
+3. **Jalankan Proses**: Klik **▶ Jalankan Alur Terhubung** di atas papan, atau jalankan tombol di tiap kartu (termasuk **⚡ Test 5 Detik (Default)** untuk uji cepat).
 
 ---
 
@@ -80,7 +98,7 @@ Salin config berikut (atau klik **Salin Config MCP** di menu **⚙ API & MCP**):
   "mcpServers": {
     "studio-animasi": {
       "command": "node",
-      "args": ["C:/path/ke/StudioAnimasi/mcp/server.mjs"]
+      "args": ["/path/ke/StudioAnimasi/mcp/server.mjs"]
     }
   }
 }
