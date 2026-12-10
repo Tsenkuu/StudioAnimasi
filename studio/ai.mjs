@@ -20,7 +20,7 @@ export function saveKeys(root, keys) {
 export async function generateText({ provider, keys, prompt }) {
   if (provider === "gemini") {
     if (!keys.geminiKey) throw new Error("Google AI Studio (Gemini) API Key belum diisi di Pengaturan API.");
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keys.geminiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(keys.geminiKey)}`;
     const r = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -88,7 +88,7 @@ export async function generateSpeech({ provider, keys, text, voice }) {
 
   if (provider === "gemini") {
     if (!keys.geminiKey) throw new Error("Google AI Studio (Gemini) API Key belum diisi di Pengaturan API.");
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(keys.geminiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${encodeURIComponent(keys.geminiKey)}`;
     const r = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -102,16 +102,20 @@ export async function generateSpeech({ provider, keys, text, voice }) {
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error?.message || "Gemini TTS error");
-    const b64 = d.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+    const inline = d.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    const b64 = inline?.data;
     if (!b64) throw new Error("Gemini TTS tidak mengembalikan data audio.");
-    const pcm = Buffer.from(b64, "base64");
+    const raw = Buffer.from(b64, "base64");
+    if (inline?.mimeType?.includes("wav") || raw.subarray(0, 4).toString() === "RIFF") {
+      return { buf: raw, ext: ".wav" };
+    }
     // Wrap raw 24kHz 16-bit mono PCM in a WAV header
-    const wav = Buffer.alloc(44 + pcm.length);
-    wav.write("RIFF", 0); wav.writeUInt32LE(36 + pcm.length, 4); wav.write("WAVEfmt ", 8);
+    const wav = Buffer.alloc(44 + raw.length);
+    wav.write("RIFF", 0); wav.writeUInt32LE(36 + raw.length, 4); wav.write("WAVEfmt ", 8);
     wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
     wav.writeUInt32LE(24000, 24); wav.writeUInt32LE(48000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
-    wav.write("data", 36); wav.writeUInt32LE(pcm.length, 40);
-    pcm.copy(wav, 44);
+    wav.write("data", 36); wav.writeUInt32LE(raw.length, 40);
+    raw.copy(wav, 44);
     return { buf: wav, ext: ".wav" };
   }
 
