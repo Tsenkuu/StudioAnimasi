@@ -3,266 +3,269 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudioAnimasi — Pembuat Video 3D Stickman</title>
+  <title>StudioAnimasi — Miro Visual Workflow Board</title>
   <style>
     :root {
-      --bg: #0b0e14; --card: #141923; --card2: #1a2130; --border: #263044; --text: #eef2f8;
-      --muted: #93a0b8; --accent: #3b82f6; --accent2: #f59e0b; --ok: #10b981; --err: #ef4444;
+      --bg: #f4f5f7; --dot: #cbd5e1; --card: #ffffff; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --miro-blue: #3859ff; --miro-yellow: #ffd02f;
+      --ok: #10b981; --err: #ef4444; --shadow: 0 8px 24px rgba(15, 23, 42, .08);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
-    header {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      padding: 12px 22px; border-bottom: 1px solid var(--border); background: #10141d;
-      position: sticky; top: 0; z-index: 20;
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); user-select: none; }
+
+    /* Infinite Miro Dot-Grid Canvas */
+    #viewport {
+      position: absolute; inset: 0; overflow: hidden; cursor: grab;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.35px, transparent 1.35px);
+      background-size: 24px 24px;
     }
-    header h1 { margin: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .badge { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #1e293b; color: #93c5fd; font-weight: 600; }
-    .pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; background: #0b0e14; border: 1px solid var(--border); }
-    .pill.ok { color: #34d399; border-color: #065f46; }
-    .pill.no { color: #f87171; border-color: #7f1d1d; }
-    .stepper {
-      display: flex; gap: 8px; padding: 14px 22px 0; max-width: 1520px; margin: 0 auto; flex-wrap: wrap;
+    #viewport.panning { cursor: grabbing; }
+    #board {
+      position: absolute; left: 0; top: 0; width: 4000px; height: 3000px;
+      transform-origin: 0 0;
     }
-    .step-btn {
-      flex: 1; min-width: 170px; text-align: left; padding: 11px 14px; border-radius: 10px;
-      background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 13px;
+    #wires {
+      position: absolute; inset: 0; width: 4000px; height: 3000px; pointer-events: none; overflow: visible;
     }
-    .step-btn.active { background: #172554; border-color: var(--accent); color: #fff; }
-    .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; padding: 16px 22px 26px; max-width: 1520px; margin: 0 auto; }
-    @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-    .card h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .col { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-    label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    select, input[type=text], input[type=password], textarea {
-      background: #090c11; color: var(--text); border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 10px; font-size: 13px; font-family: inherit; width: 100%;
+    .wire {
+      fill: none; stroke: #94a3b8; stroke-width: 3; pointer-events: stroke; cursor: pointer; transition: stroke .15s;
     }
-    textarea { min-height: 170px; font-family: ui-monospace, Consolas, monospace; line-height: 1.45; resize: vertical; }
+    .wire:hover { stroke: var(--err); stroke-width: 4; }
+    .wire.active {
+      stroke: var(--miro-blue); stroke-width: 3.5; stroke-dasharray: 10 6;
+      animation: flow 0.7s linear infinite;
+    }
+    @keyframes flow { to { stroke-dashoffset: -16; } }
+
+    /* Floating Miro Top Bar */
+    .topbar {
+      position: fixed; top: 14px; left: 16px; right: 16px; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .bar-pill {
+      pointer-events: auto; background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 7px 12px; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow); flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eff6ff; color: var(--miro-blue); font-weight: 700; }
+    .pill { font-size: 12px; padding: 3px 8px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); font-weight: 600; }
+    .pill.ok { color: #059669; background: #ecfdf5; border-color: #a7f3d0; }
+    .pill.no { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+
+    /* Floating Miro Left Dock */
+    .dock {
+      position: fixed; left: 16px; top: 82px; z-index: 30;
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow); width: 152px;
+    }
+    .dock-title { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; padding: 2px 6px; }
+    .dock button { text-align: left; font-size: 12px; padding: 7px 9px; border-radius: 8px; border: 1px solid transparent; background: #f8fafc; }
+    .dock button:hover { background: #eff6ff; border-color: #bfdbfe; color: var(--miro-blue); }
+
+    /* Bottom-Right Zoom & Drawer Toggle */
+    .zoombar {
+      position: fixed; right: 16px; bottom: 16px; z-index: 30;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px;
+      display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow);
+    }
+
+    /* Right Collapsible Drawer (Logs & Gallery) */
+    .drawer {
+      position: fixed; right: 16px; top: 76px; bottom: 72px; width: 340px; z-index: 25;
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; overflow: hidden; transition: transform .2s;
+    }
+    .drawer.closed { transform: translateX(370px); }
+    .drawer-head { padding: 12px 14px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { padding: 12px; overflow-y: auto; flex: 1; user-select: text; }
+
+    /* Miro Cards (Nodes) */
+    .node {
+      position: absolute; width: 330px; background: var(--card); border: 2px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow); user-select: text; transition: border-color .2s, box-shadow .2s;
+    }
+    .node.running {
+      border-color: var(--miro-blue);
+      box-shadow: 0 0 0 4px rgba(56, 89, 255, .18), var(--shadow);
+    }
+    .node.done { border-color: var(--ok); }
+    .node.error { border-color: var(--err); }
+    .node-head {
+      padding: 10px 12px; border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: move; user-select: none;
+      background: #f8fafc;
+    }
+    .node-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .node-status { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 700; background: #e2e8f0; color: #475569; }
+    .node.running .node-status { background: #dbeafe; color: var(--miro-blue); }
+    .node.done .node-status { background: #d1fae5; color: #047857; }
+    .node.error .node-status { background: #fee2e2; color: #b91c1c; }
+    .node-body { padding: 12px; font-size: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Ports */
+    .port {
+      position: absolute; top: 52px; width: 15px; height: 15px; border-radius: 50%;
+      background: #fff; border: 3px solid #64748b; cursor: crosshair; z-index: 5; transition: transform .12s, border-color .12s;
+    }
+    .port:hover { transform: scale(1.25); border-color: var(--miro-blue); }
+    .port.in { left: -9px; }
+    .port.out { right: -9px; }
+    .port.linking { border-color: var(--miro-blue); background: var(--miro-blue); transform: scale(1.25); }
+
+    /* Sticky Note */
+    .sticky {
+      position: absolute; width: 220px; min-height: 150px; background: #fef08a; border: 1px solid #eab308;
+      border-radius: 6px; box-shadow: 0 10px 20px rgba(0,0,0,.1); display: flex; flex-direction: column;
+    }
+    .sticky-head { padding: 6px 8px; cursor: move; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #713f12; }
+    .sticky textarea {
+      border: none; background: transparent; resize: both; flex: 1; padding: 6px 10px; font-family: inherit;
+      font-size: 13px; color: #422006; outline: none; min-height: 110px;
+    }
+
+    /* Controls */
     button {
-      background: #232a3a; color: var(--text); border: 1px solid #333d54; border-radius: 8px;
-      padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s;
+      background: #f1f5f9; color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    button:hover { background: #2d364b; }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.primary:hover { background: #2563eb; }
-    button.warn { background: #b45309; border-color: #d97706; color: #fff; }
-    button.ok { background: #059669; border-color: #10b981; color: #fff; }
-    video { width: 100%; max-height: 500px; border-radius: 10px; background: #000; display: block; }
-    audio { width: 100%; margin-top: 10px; }
+    button:hover { background: #e2e8f0; }
+    button.primary { background: var(--miro-blue); border-color: var(--miro-blue); color: #fff; }
+    button.primary:hover { background: #2946e6; }
+    button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    button.warn { background: var(--miro-yellow); border-color: #eab308; color: #1e293b; }
+    input[type=text], input[type=password], select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px;
+      background: #fff; color: var(--text); font-family: inherit;
+    }
+    textarea.code { font-family: ui-monospace, Consolas, monospace; min-height: 110px; resize: vertical; }
+    label { font-size: 11px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 3px; }
+    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .log {
-      background: #07090d; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-      font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #cbd5e1;
-      height: 170px; overflow-y: auto; white-space: pre-wrap;
+      background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 8px 10px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 11px; height: 180px; overflow-y: auto; white-space: pre-wrap;
     }
-    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; max-height: 300px; overflow-y: auto; }
-    .thumb { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; background: #0b0e14; }
-    .thumb img { width: 100%; height: 96px; object-fit: cover; display: block; }
-    .thumb span { display: block; padding: 5px 7px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hidden { display: none !important; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.82); z-index: 50; align-items: center; justify-content: center; padding: 20px; }
+    .thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .thumb { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; }
+    .thumb img { width: 100%; height: 74px; object-fit: cover; display: block; }
+    .thumb span { display: block; font-size: 10px; padding: 4px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 60; align-items: center; justify-content: center; padding: 20px; }
     .modal.open { display: flex; }
-    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; }
-    #imgModal img { max-width: 96vw; max-height: 92vh; border-radius: 10px; }
+    .modal-box { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow); }
+    #imgModal img { max-width: 94vw; max-height: 90vh; border-radius: 10px; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>🎬 StudioAnimasi <span class="badge" id="fmtBadge">9:16</span></h1>
-    <div class="row">
+  <!-- TOP FLOATING BAR -->
+  <div class="topbar">
+    <div class="bar-pill">
+      <div class="brand">🎬 StudioAnimasi <span class="badge" id="fmtBadge">9:16</span></div>
       <span class="pill" id="voStatus">VO: -</span>
       <span class="pill" id="wordsStatus">Kata: 0</span>
       <span class="pill" id="mixStatus">Mix: -</span>
-      <button onclick="openSettings()">⚙ API & MCP</button>
-      <button class="warn" onclick="openRemotion()">Live 3D (Remotion)</button>
+      <span class="pill" id="graphStatus">Graphify: -</span>
     </div>
-  </header>
-
-  <div class="stepper">
-    <button class="step-btn active" id="tab1" onclick="goStep(1)">1. Ide & Pengaturan</button>
-    <button class="step-btn" id="tab2" onclick="goStep(2)">2. Naskah & Teks VO</button>
-    <button class="step-btn" id="tab3" onclick="goStep(3)">3. Buat VO & SRT</button>
-    <button class="step-btn" id="tab4" onclick="goStep(4)">4. Produksi & Render 2K</button>
+    <div class="bar-pill">
+      <button class="primary" onclick="runConnectedPipeline()">▶ Jalankan Alur Terhubung</button>
+      <button class="warn" onclick="openGraphify()">🧠 Graphify (Hemat Token)</button>
+      <button onclick="openRemotion()">Live 3D</button>
+      <button onclick="openSettings()">⚙ API & MCP</button>
+      <button onclick="toggleDrawer()">📋 Log & Galeri</button>
+    </div>
   </div>
 
-  <div class="grid">
-    <div>
-      <!-- STEP 1 -->
-      <div class="card" id="step1">
-        <h2><span>Langkah 1: Cari Ide & Atur Video Baru</span></h2>
-        <div class="col">
-          <label>Topik / Kata Kunci</label>
-          <input type="text" id="topicInput" placeholder="Contoh: fakta unik luar angkasa, misteri sejarah, eksperimen sains..." />
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <div style="flex:1; min-width:140px;">
-            <label>Ukuran / Format</label>
-            <select id="wizFormat" onchange="setFormat(this.value)">
-              <option value="9:16">9:16 Vertikal (Shorts / TikTok / Reels)</option>
-              <option value="16:9">16:9 Landscape (YouTube)</option>
-            </select>
-          </div>
-          <div style="flex:1; min-width:120px;">
-            <label>Target Durasi</label>
-            <select id="wizDuration">
-              <option value="10 detik">10 detik (Hook cepat)</option>
-              <option value="30 detik">30 detik</option>
-              <option value="1 menit" selected>1 menit (Shorts Standar)</option>
-              <option value="3 menit">3 menit</option>
-              <option value="5 menit">5 menit</option>
-              <option value="10 menit">10 menit (Maksimal)</option>
-            </select>
-          </div>
-        </div>
-        <div class="row" style="margin-bottom:12px;">
-          <div style="flex:1; min-width:160px;">
-            <label>Gaya Video</label>
-            <select id="wizStyle">
-              <option value="3D Stickman ala Ricks Clips (komedi & fakta)">3D Stickman ala Ricks Clips</option>
-              <option value="Edukasi Sains & Luar Angkasa">Edukasi Sains & Luar Angkasa</option>
-              <option value="Cerita Sejarah Unik & Ironis">Cerita Sejarah Unik & Ironis</option>
-            </select>
-          </div>
-          <div style="flex:1; min-width:150px;">
-            <label>AI Pembuat Ide/Naskah</label>
-            <select id="aiProvider">
-              <option value="gemini">Google AI Studio (Gemini)</option>
-              <option value="openai">OpenAI (ChatGPT)</option>
-              <option value="claude">Anthropic (Claude)</option>
-            </select>
-          </div>
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <button class="primary" onclick="genIdeas()">✨ Cari 5 Ide Pakai AI</button>
-          <button onclick="copyIdeaPrompt()">📋 Salin Prompt ke Antigravity/ChatGPT/Claude</button>
-          <button class="ok" onclick="goStep(2)">Lanjut ke Naskah →</button>
-        </div>
-        <div class="col">
-          <label>Hasil Ide (pilih salah satu untuk Step 2)</label>
-          <textarea id="ideasBox" placeholder="Klik 'Cari 5 Ide Pakai AI' atau tulis ide Anda di sini..."></textarea>
-        </div>
-      </div>
+  <!-- LEFT MIRO DOCK -->
+  <div class="dock">
+    <div class="dock-title">Tambah ke Papan</div>
+    <button onclick="addNode('idea')">💡 Ide & Ukuran</button>
+    <button onclick="addNode('script')">📝 Naskah & VO</button>
+    <button onclick="addNode('voice')">🎙 Buat VO & SRT</button>
+    <button onclick="addNode('audio')">🎵 Musik & SFX</button>
+    <button onclick="addNode('render')">🎬 Render & QA</button>
+    <button onclick="addNode('preview')">📺 Preview Video</button>
+    <button onclick="addSticky()">🟨 Sticky Note</button>
+    <div class="dock-title" style="margin-top:4px;">Papan</div>
+    <button onclick="clearBoard()">⬜ Blank Board</button>
+    <button onclick="resetBoard()">🔄 Alur Standar</button>
+  </div>
 
-      <!-- STEP 2 -->
-      <div class="card hidden" id="step2">
-        <h2><span>Langkah 2: Buat & Edit Naskah</span></h2>
-        <div class="col">
-          <label>Ide Terpilih</label>
-          <input type="text" id="chosenIdea" placeholder="Tempel judul/ide yang Anda pilih..." />
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <button class="primary" onclick="genScript()">✨ Buat Naskah + &lt;ekspresi&gt; Pakai AI</button>
-          <button onclick="saveScript()">💾 Simpan ke SCRIPT.md</button>
-          <button class="ok" onclick="goStep(3)">Lanjut ke Buat VO & SRT →</button>
-        </div>
-        <div class="col">
-          <label>Naskah Lengkap (SCRIPT.md)</label>
-          <textarea id="scriptBox" style="min-height:280px;"></textarea>
-        </div>
-      </div>
-
-      <!-- STEP 3 -->
-      <div class="card hidden" id="step3">
-        <h2><span>Langkah 3: Buat VO Audio & Subtitle (.srt)</span></h2>
-        <div class="row" style="margin-bottom:10px;">
-          <div style="flex:1; min-width:170px;">
-            <label>Provider TTS (Suara AI)</label>
-            <select id="ttsProvider">
-              <option value="gemini">Google AI Studio (Gemini TTS)</option>
-              <option value="elevenlabs">ElevenLabs TTS</option>
-              <option value="openai">OpenAI TTS</option>
-            </select>
-          </div>
-          <div style="flex:1; min-width:140px;">
-            <label>Nama / ID Suara (opsional)</label>
-            <input type="text" id="ttsVoice" placeholder="Kore / onyx / Voice ID" />
-          </div>
-        </div>
-        <div class="col">
-          <label>Teks VO yang Akan Dibacakan (bisa disalin dari naskah)</label>
-          <textarea id="voText" style="min-height:130px;" placeholder="Tempel teks VO di sini..."></textarea>
-        </div>
-        <div class="row" style="margin-bottom:14px;">
-          <button class="primary" onclick="genTTS()">🎙 Render VO + SRT Otomatis (TTS)</button>
-          <a id="dlSrt" href="/files/voice/generated.srt" download class="pill" style="text-decoration:none;color:#60a5fa;">⬇ Unduh generated.srt</a>
-        </div>
-        <hr style="border-color:var(--border); margin:12px 0;" />
-        <div class="col">
-          <label>Atau Unggah Rekaman VO Sendiri (.wav / .mp3)</label>
-          <input type="file" id="voFile" accept="audio/*" onchange="uploadVO()" />
-        </div>
-        <div class="col">
-          <label>Unggah File Subtitle (.srt)</label>
-          <input type="file" id="srtFile" accept=".srt,.txt" onchange="uploadSRT()" />
-        </div>
-        <div class="row" style="margin-top:8px;">
-          <button class="ok" onclick="goStep(4)">Lanjut ke Produksi & Render →</button>
-        </div>
-      </div>
-
-      <!-- STEP 4 -->
-      <div class="card hidden" id="step4">
-        <h2><span>Langkah 4: Produksi Musik, Still, & Render 2K</span><span id="jobBadge" class="badge">Siap</span></h2>
-        <div class="row" style="margin-bottom:10px;">
-          <button class="ok" onclick="runAction('audio')">1. ♪ Sintesis Musik & SFX</button>
-          <button onclick="runAction('preview')">3. ▶ Render Preview (0.5x)</button>
-          <button class="primary" onclick="runFinal()">4. ★ Render Final 2K</button>
-          <button onclick="runQA()">5. ✓ Jalankan QA</button>
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <input type="text" id="stillFrames" value="135,390,620,880,1200,1550,1920,2100" style="flex:1;" />
-          <button onclick="runStills()">2. 🖼 Render Still</button>
-        </div>
-        <div class="log" id="logBox">Siap menjalankan perintah produksi...</div>
-      </div>
+  <!-- INFINITE MIRO BOARD -->
+  <div id="viewport">
+    <div id="board">
+      <svg id="wires"></svg>
+      <div id="items"></div>
     </div>
+  </div>
 
-    <!-- RIGHT COLUMN: PREVIEW & GALLERY -->
-    <div>
-      <div class="card">
-        <h2>
-          <span>Preview Video & Audio</span>
-          <select id="videoSelect" onchange="selectVideo()" style="width:auto; max-width:260px;"></select>
-        </h2>
-        <video id="player" controls playsinline></video>
-        <div class="row" style="margin-top:10px; justify-content: space-between;">
-          <span style="font-size:12px;color:var(--muted)" id="videoMeta">-</span>
-          <a id="downloadLink" href="#" download style="color:#60a5fa;font-size:13px;text-decoration:none;font-weight:600">⬇ Unduh Video</a>
-        </div>
-        <audio id="audioPlayer" controls></audio>
-      </div>
+  <!-- ZOOM BAR -->
+  <div class="zoombar">
+    <button onclick="zoomBy(-0.12)">−</button>
+    <span id="zoomLabel" style="font-size:12px;font-weight:700;min-width:44px;text-align:center;">100%</span>
+    <button onclick="zoomBy(0.12)">+</button>
+    <button onclick="fitBoard()">Fit</button>
+  </div>
 
-      <div class="card">
-        <h2><span>Lembar Still & Hasil QA</span><button onclick="refresh()">↻ Segarkan</button></h2>
-        <div class="thumbs" id="thumbs"></div>
+  <!-- RIGHT DRAWER -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-head">
+      <span>📋 Log Proses AI & Galeri</span>
+      <button onclick="toggleDrawer()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:700;" id="jobBadge">Siap</span>
+        <button onclick="refresh()">↻ Segarkan</button>
       </div>
+      <div class="log" id="logBox">Seret node untuk mengatur papan. Klik port kanan → port kiri untuk menghubungkan proses!</div>
+      <h4 style="margin:14px 0 4px;font-size:12px;color:var(--muted);">Hasil Still & QA</h4>
+      <div class="thumbs" id="thumbs"></div>
     </div>
   </div>
 
   <!-- API & MCP SETTINGS MODAL -->
   <div class="modal" id="settingsModal">
     <div class="modal-box">
-      <h2 style="margin-top:0; display:flex; justify-content:space-between; align-items:center;">
-        <span>⚙ Pengaturan AI API & MCP Server</span>
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <h3 style="margin:0;">⚙ Pengaturan AI API & MCP Server</h3>
         <button onclick="closeSettings()">✕</button>
-      </h2>
-      <p style="font-size:12px; color:var(--muted); margin-top:0;">Semua API Key disimpan secara lokal di <code>.env.studio.json</code> dan otomatis diabaikan oleh Git (tidak ikut ter-upload ke GitHub).</p>
-      <div class="col"><label>Google AI Studio (Gemini) API Key (Ide, Naskah & Gemini TTS)</label><input type="password" id="kGemini" placeholder="AIza..." /></div>
-      <div class="col"><label>ElevenLabs API Key (Suara VO Natural)</label><input type="password" id="kEleven" placeholder="sk_..." /></div>
-      <div class="col"><label>ElevenLabs Default Voice ID</label><input type="text" id="kElevenVoice" placeholder="21m00Tcm4TlvDq8ikWAM" /></div>
-      <div class="col"><label>OpenAI (ChatGPT) API Key (Ide, Naskah & OpenAI TTS)</label><input type="password" id="kOpenai" placeholder="sk-..." /></div>
-      <div class="col"><label>Anthropic (Claude) API Key (Ide & Naskah)</label><input type="password" id="kClaude" placeholder="sk-ant-..." /></div>
-      <div class="row" style="margin: 12px 0;">
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">Disimpan lokal di <code>.env.studio.json</code> (diabaikan Git, aman tidak ter-upload).</p>
+      <div style="display:grid; gap:10px;">
+        <div><label>Google AI Studio (Gemini) API Key (Ide, Naskah & Gemini TTS)</label><input type="password" id="kGemini" placeholder="AIza..." /></div>
+        <div><label>ElevenLabs API Key (Suara VO Natural)</label><input type="password" id="kEleven" placeholder="sk_..." /></div>
+        <div><label>ElevenLabs Voice ID</label><input type="text" id="kElevenVoice" placeholder="21m00Tcm4TlvDq8ikWAM" /></div>
+        <div><label>OpenAI (ChatGPT) API Key (Ide, Naskah & OpenAI TTS)</label><input type="password" id="kOpenai" placeholder="sk-..." /></div>
+        <div><label>Anthropic (Claude) API Key (Ide & Naskah)</label><input type="password" id="kClaude" placeholder="sk-ant-..." /></div>
+      </div>
+      <div class="row" style="margin:12px 0;">
         <button class="primary" onclick="saveApiKeys()">💾 Simpan API Keys</button>
       </div>
-      <hr style="border-color:var(--border); margin:14px 0;" />
-      <label>Konfigurasi MCP Server (untuk Antigravity, Claude Desktop, atau ChatGPT MCP)</label>
-      <textarea id="mcpBox" style="min-height:125px; margin-top:6px;" readonly></textarea>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+      <label>Config MCP Server (Antigravity / Claude Desktop / ChatGPT MCP)</label>
+      <textarea class="code" id="mcpBox" readonly></textarea>
       <div class="row" style="margin-top:8px;">
         <button onclick="navigator.clipboard.writeText(document.getElementById('mcpBox').value); alert('Config MCP disalin!')">📋 Salin Config MCP</button>
       </div>
+    </div>
+  </div>
+
+  <!-- GRAPHIFY MODAL -->
+  <div class="modal" id="graphModal">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h3 style="margin:0;">🧠 Graphify — Knowledge Graph Proyek (Hemat Token)</h3>
+        <button onclick="document.getElementById('graphModal').classList.remove('open')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:0;">Graphify memetakan seluruh kode & aset proyek menjadi graf lokal (tanpa boros token LLM), sehingga AI cukup membaca peta graf daripada membuka semua file.</p>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="primary" onclick="runGraphify()">⚡ Bangun / Perbarui Graf (AST Lokal)</button>
+        <a id="openGraphHtml" href="/files/graphify-out/graph.html" target="_blank" class="pill" style="text-decoration:none;color:var(--miro-blue);">🌐 Buka Peta Interaktif (graph.html)</a>
+      </div>
+      <label>Ringkasan Peta (GRAPH_REPORT.md)</label>
+      <textarea class="code" id="graphReportBox" style="min-height:260px;" readonly></textarea>
     </div>
   </div>
 
@@ -270,152 +273,382 @@
 
   <script>
     let state = null;
+    let panX = 180, panY = 90, zoom = 0.88;
+    let linkFrom = null;
+    let mouseWorld = { x: 0, y: 0 };
+
+    const DEFAULT_BOARD = {
+      nodes: [
+        { id: "n1", type: "idea", x: 40, y: 40, status: "idle" },
+        { id: "n2", type: "script", x: 430, y: 40, status: "idle" },
+        { id: "n3", type: "voice", x: 820, y: 40, status: "idle" },
+        { id: "n4", type: "audio", x: 430, y: 410, status: "idle" },
+        { id: "n5", type: "render", x: 820, y: 410, status: "idle" },
+        { id: "n6", type: "preview", x: 1210, y: 200, status: "idle" },
+      ],
+      edges: [
+        { from: "n1", to: "n2" },
+        { from: "n2", to: "n3" },
+        { from: "n3", to: "n4" },
+        { from: "n4", to: "n5" },
+        { from: "n5", to: "n6" },
+      ],
+      stickies: [
+        { id: "s1", x: 40, y: 430, text: "💡 Tips Miro Board:\n• Seret kartu untuk atur tata letak\n• Klik titik kanan → titik kiri untuk hubungkan alur\n• Klik wire untuk putus koneksi" }
+      ],
+      data: {
+        topic: "fakta unik luar angkasa", duration: "1 menit", style: "3D Stickman ala Ricks Clips",
+        provider: "gemini", ttsProvider: "gemini", ttsVoice: "Kore", ideas: "", chosenIdea: "", voText: "", frames: "135,390,620,880,1200,1550,1920,2100"
+      }
+    };
+
+    let board = JSON.parse(JSON.stringify(DEFAULT_BOARD));
     async function api(url, opts) { const r = await fetch(url, opts); return r.json(); }
 
-    function goStep(n) {
-      for (let i = 1; i <= 4; i++) {
-        document.getElementById('step' + i).classList.toggle('hidden', i !== n);
-        document.getElementById('tab' + i).classList.toggle('active', i === n);
+    function applyTransform() {
+      const b = document.getElementById('board');
+      b.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      const vp = document.getElementById('viewport');
+      vp.style.backgroundPosition = `${panX}px ${panY}px`;
+      vp.style.backgroundSize = `${24 * zoom}px ${24 * zoom}px`;
+      document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+    }
+    function zoomBy(d) { zoom = Math.max(0.35, Math.min(1.6, zoom + d)); applyTransform(); }
+    function fitBoard() { panX = 180; panY = 85; zoom = 0.85; applyTransform(); }
+
+    // Panning & mouse tracking
+    const vp = document.getElementById('viewport');
+    let isPanning = false, panStart = { x: 0, y: 0 };
+    vp.addEventListener('mousedown', (e) => {
+      if (e.target === vp || e.target.id === 'board' || e.target.id === 'wires') {
+        isPanning = true; panStart = { x: e.clientX - panX, y: e.clientY - panY };
+        vp.classList.add('panning');
+        if (linkFrom) { linkFrom = null; renderWires(); }
+      }
+    });
+    window.addEventListener('mousemove', (e) => {
+      const rect = vp.getBoundingClientRect();
+      mouseWorld = { x: (e.clientX - rect.left - panX) / zoom, y: (e.clientY - rect.top - panY) / zoom };
+      if (isPanning) { panX = e.clientX - panStart.x; panY = e.clientY - panStart.y; applyTransform(); }
+      if (linkFrom) renderWires();
+    });
+    window.addEventListener('mouseup', () => { isPanning = false; vp.classList.remove('panning'); });
+    vp.addEventListener('wheel', (e) => {
+      if (e.target.tagName === 'TEXTAREA' || e.target.classList.contains('log')) return;
+      e.preventDefault(); zoomBy(e.deltaY < 0 ? 0.08 : -0.08);
+    }, { passive: false });
+
+    function saveBoardLocal() {
+      api('/api/board', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(board) }).catch(() => {});
+    }
+
+    function nodeMeta(type) {
+      return {
+        idea: { icon: "💡", title: "1. Ide & Pengaturan" },
+        script: { icon: "📝", title: "2. Naskah & <ekspresi>" },
+        voice: { icon: "🎙", title: "3. Buat VO & SRT" },
+        audio: { icon: "🎵", title: "4. Musik & SFX" },
+        render: { icon: "🎬", title: "5. Render & QA" },
+        preview: { icon: "📺", title: "6. Preview Video" },
+      }[type];
+    }
+
+    function nodeInnerHtml(n) {
+      const d = board.data;
+      if (n.type === 'idea') return `
+        <div><label>Topik / Kata Kunci</label><input type="text" value="${esc(d.topic)}" oninput="board.data.topic=this.value;saveBoardLocal()" /></div>
+        <div class="row">
+          <div style="flex:1"><label>Ukuran</label>
+            <select onchange="setFormat(this.value)">
+              <option value="9:16" ${state?.format==='9:16'?'selected':''}>9:16 Shorts</option>
+              <option value="16:9" ${state?.format==='16:9'?'selected':''}>16:9 YouTube</option>
+            </select>
+          </div>
+          <div style="flex:1"><label>Durasi</label>
+            <select onchange="board.data.duration=this.value;saveBoardLocal()">
+              ${['10 detik','30 detik','1 menit','3 menit','5 menit','10 menit'].map(x => `<option ${d.duration===x?'selected':''}>${x}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div><label>AI Provider</label>
+          <select onchange="board.data.provider=this.value;saveBoardLocal()">
+            <option value="gemini" ${d.provider==='gemini'?'selected':''}>Google AI Studio (Gemini)</option>
+            <option value="openai" ${d.provider==='openai'?'selected':''}>OpenAI (ChatGPT)</option>
+            <option value="claude" ${d.provider==='claude'?'selected':''}>Anthropic (Claude)</option>
+          </select>
+        </div>
+        <div class="row">
+          <button class="primary" onclick="runNode('${n.id}')">▶ Cari 5 Ide AI</button>
+          <button onclick="copyIdeaPrompt()">📋 Salin Prompt</button>
+        </div>
+        <textarea class="code" placeholder="Hasil ide muncul di sini..." oninput="board.data.ideas=this.value;saveBoardLocal()">${esc(d.ideas)}</textarea>
+      `;
+      if (n.type === 'script') return `
+        <div><label>Ide Terpilih</label><input type="text" value="${esc(d.chosenIdea)}" placeholder="Judul ide..." oninput="board.data.chosenIdea=this.value;saveBoardLocal()" /></div>
+        <div class="row">
+          <button class="primary" onclick="runNode('${n.id}')">▶ Buat Naskah AI</button>
+          <button onclick="saveScript()">💾 Simpan</button>
+        </div>
+        <textarea class="code" id="scriptBox_${n.id}" oninput="if(state)state.script=this.value">${esc(state?.script || '')}</textarea>
+      `;
+      if (n.type === 'voice') return `
+        <div class="row">
+          <div style="flex:1"><label>Provider TTS</label>
+            <select onchange="board.data.ttsProvider=this.value;saveBoardLocal()">
+              <option value="gemini" ${d.ttsProvider==='gemini'?'selected':''}>Gemini TTS</option>
+              <option value="elevenlabs" ${d.ttsProvider==='elevenlabs'?'selected':''}>ElevenLabs</option>
+              <option value="openai" ${d.ttsProvider==='openai'?'selected':''}>OpenAI TTS</option>
+            </select>
+          </div>
+          <div style="flex:1"><label>Voice / ID</label><input type="text" value="${esc(d.ttsVoice)}" oninput="board.data.ttsVoice=this.value;saveBoardLocal()" /></div>
+        </div>
+        <textarea class="code" placeholder="Teks VO (atau otomatis dari naskah)..." oninput="board.data.voText=this.value;saveBoardLocal()">${esc(d.voText)}</textarea>
+        <div class="row">
+          <button class="primary" onclick="runNode('${n.id}')">▶ Render VO + SRT</button>
+        </div>
+        <div class="row" style="font-size:11px;color:var(--muted);">
+          <label style="margin:0;">Upload VO: <input type="file" accept="audio/*" onchange="uploadVO(this)" /></label>
+          <label style="margin:0;">Upload SRT: <input type="file" accept=".srt,.txt" onchange="uploadSRT(this)" /></label>
+        </div>
+      `;
+      if (n.type === 'audio') return `
+        <p style="margin:0;color:var(--muted);">Mensintesis musik orisinal + SFX + <em>ducking</em> -3 dB per kata ke <code>audio/out/mix.wav</code>.</p>
+        <button class="ok" onclick="runNode('${n.id}')">▶ Sintesis Musik & SFX</button>
+        <audio controls src="/files/audio/out/mix.wav"></audio>
+      `;
+      if (n.type === 'render') return `
+        <div><label>Frame Still Uji Coba</label><input type="text" value="${esc(d.frames)}" oninput="board.data.frames=this.value;saveBoardLocal()" /></div>
+        <div class="row">
+          <button onclick="runAction('stills',{frames:board.data.frames,nodeId:'${n.id}'})">🖼 Still</button>
+          <button onclick="runAction('preview',{nodeId:'${n.id}'})">▶ Preview 0.5x</button>
+          <button class="primary" onclick="runNode('${n.id}')">★ Final 2K</button>
+          <button onclick="runAction('qa',{video:document.getElementById('videoSelect')?.value||'out/Goddard_Roket_2K.mp4',nodeId:'${n.id}'})">✓ QA</button>
+        </div>
+      `;
+      if (n.type === 'preview') {
+        const opts = (state?.videos || []).map(v => `<option value="${v.path}">${v.name} (${v.sizeMB} MB)</option>`).join('');
+        const first = state?.videos?.[0]?.path || '';
+        return `
+          <select id="videoSelect" onchange="selectVideo(this.value)">${opts}</select>
+          <video id="player" controls playsinline style="width:100%;max-height:260px;border-radius:8px;background:#000;" ${first ? `src="/files/${first}"` : ''}></video>
+          <div class="row" style="justify-content:space-between;">
+            <span id="videoMeta" style="font-size:11px;color:var(--muted);">${first}</span>
+            <a id="downloadLink" href="/files/${first}" download style="font-size:12px;font-weight:700;color:var(--miro-blue);text-decoration:none;">⬇ Unduh MP4</a>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function renderBoard() {
+      const container = document.getElementById('items');
+      container.innerHTML = '';
+
+      for (const n of board.nodes) {
+        const m = nodeMeta(n.type);
+        const el = document.createElement('div');
+        el.className = `node ${n.status || 'idle'}`;
+        el.id = 'node_' + n.id;
+        el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+        const stLabel = n.status === 'running' ? '⚡ Berjalan...' : n.status === 'done' ? '✓ Selesai' : n.status === 'error' ? '✕ Error' : 'Siap';
+        el.innerHTML = `
+          <div class="port in" title="Hubungkan masuk" onclick="portIn('${n.id}')"></div>
+          <div class="port out ${linkFrom === n.id ? 'linking' : ''}" title="Klik untuk hubungkan ke node lain" onclick="portOut('${n.id}')"></div>
+          <div class="node-head">
+            <span class="node-title">${m.icon} ${m.title}</span>
+            <div class="row" style="gap:4px;">
+              <span class="node-status">${stLabel}</span>
+              <button style="padding:2px 6px;font-size:10px;" onclick="removeNode('${n.id}')">✕</button>
+            </div>
+          </div>
+          <div class="node-body">${nodeInnerHtml(n)}</div>
+        `;
+        makeDraggable(el, n);
+        container.appendChild(el);
+      }
+
+      for (const s of board.stickies) {
+        const el = document.createElement('div');
+        el.className = 'sticky';
+        el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
+        el.innerHTML = `
+          <div class="sticky-head"><span>📌 Catatan</span><span style="cursor:pointer" onclick="removeSticky('${s.id}')">✕</span></div>
+          <textarea oninput="updateSticky('${s.id}', this.value)">${esc(s.text)}</textarea>
+        `;
+        makeDraggable(el, s);
+        container.appendChild(el);
+      }
+      renderWires();
+    }
+
+    function makeDraggable(el, obj) {
+      const head = el.querySelector('.node-head, .sticky-head');
+      head.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'SPAN' && e.target.onclick) return;
+        e.stopPropagation();
+        const sx = e.clientX, sy = e.clientY, ox = obj.x, oy = obj.y;
+        const onMove = (ev) => {
+          obj.x = Math.round(ox + (ev.clientX - sx) / zoom);
+          obj.y = Math.round(oy + (ev.clientY - sy) / zoom);
+          el.style.left = obj.x + 'px'; el.style.top = obj.y + 'px';
+          renderWires();
+        };
+        const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); saveBoardLocal(); };
+        window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+      });
+    }
+
+    function renderWires() {
+      const svg = document.getElementById('wires');
+      let paths = '';
+      for (let i = 0; i < board.edges.length; i++) {
+        const e = board.edges[i];
+        const a = board.nodes.find(n => n.id === e.from), b = board.nodes.find(n => n.id === e.to);
+        if (!a || !b) continue;
+        const x1 = a.x + 330, y1 = a.y + 59, x2 = b.x, y2 = b.y + 59;
+        const dx = Math.max(60, Math.abs(x2 - x1) * 0.5);
+        const act = (a.status === 'running' || b.status === 'running') ? 'active' : '';
+        paths += `<path class="wire ${act}" d="M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}" onclick="removeEdge(${i})" title="Klik untuk putus kabel"/>`;
+      }
+      if (linkFrom) {
+        const a = board.nodes.find(n => n.id === linkFrom);
+        if (a) {
+          const x1 = a.x + 330, y1 = a.y + 59;
+          paths += `<path class="wire active" d="M ${x1} ${y1} L ${mouseWorld.x} ${mouseWorld.y}" />`;
+        }
+      }
+      svg.innerHTML = paths;
+    }
+
+    function portOut(id) { linkFrom = (linkFrom === id) ? null : id; renderBoard(); }
+    function portIn(id) {
+      if (linkFrom && linkFrom !== id && !board.edges.some(e => e.from === linkFrom && e.to === id)) {
+        board.edges.push({ from: linkFrom, to: id });
+        saveBoardLocal();
+      }
+      linkFrom = null; renderBoard();
+    }
+    function removeEdge(idx) { board.edges.splice(idx, 1); saveBoardLocal(); renderWires(); }
+    function addNode(type) {
+      const id = 'n' + Date.now();
+      board.nodes.push({ id, type, x: Math.round((-panX + 280) / zoom), y: Math.round((-panY + 140) / zoom), status: 'idle' });
+      saveBoardLocal(); renderBoard();
+    }
+    function removeNode(id) {
+      board.nodes = board.nodes.filter(n => n.id !== id);
+      board.edges = board.edges.filter(e => e.from !== id && e.to !== id);
+      saveBoardLocal(); renderBoard();
+    }
+    function addSticky() {
+      board.stickies.push({ id: 's' + Date.now(), x: Math.round((-panX + 340) / zoom), y: Math.round((-panY + 200) / zoom), text: "Catatan baru..." });
+      saveBoardLocal(); renderBoard();
+    }
+    function updateSticky(id, txt) { const s = board.stickies.find(x => x.id === id); if (s) { s.text = txt; saveBoardLocal(); } }
+    function removeSticky(id) { board.stickies = board.stickies.filter(x => x.id !== id); saveBoardLocal(); renderBoard(); }
+    function clearBoard() { if (confirm('Kosongkan semua node untuk mulai dari Blank Board?')) { board.nodes = []; board.edges = []; board.stickies = []; saveBoardLocal(); renderBoard(); } }
+    function resetBoard() { board = JSON.parse(JSON.stringify(DEFAULT_BOARD)); saveBoardLocal(); renderBoard(); }
+
+    async function runNode(id) {
+      const n = board.nodes.find(x => x.id === id);
+      if (!n) return false;
+      n.status = 'running'; renderBoard();
+      try {
+        if (n.type === 'idea') {
+          const r = await api('/api/ai/ideas', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ provider: board.data.provider, topic: board.data.topic, duration: board.data.duration, style: board.data.style, format: state.format })
+          });
+          if (r.error) throw new Error(r.error);
+          board.data.ideas = r.text; n.status = 'done'; saveBoardLocal(); renderBoard(); return true;
+        }
+        if (n.type === 'script') {
+          const r = await api('/api/ai/script', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ provider: board.data.provider, idea: board.data.chosenIdea || board.data.ideas, duration: board.data.duration, style: board.data.style, format: state.format })
+          });
+          if (r.error) throw new Error(r.error);
+          state.script = r.text; board.data.voText = r.text;
+          await api('/api/script', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ script: r.text }) });
+          n.status = 'done'; saveBoardLocal(); renderBoard(); return true;
+        }
+        if (n.type === 'voice') {
+          const text = board.data.voText || state.script;
+          const r = await api('/api/tts', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ provider: board.data.ttsProvider, text, voice: board.data.ttsVoice })
+          });
+          if (r.error) throw new Error(r.error);
+          n.status = 'done'; await refresh(); renderBoard(); return true;
+        }
+        if (n.type === 'audio') return await runWaitJob('audio', { nodeId: n.id }, n);
+        if (n.type === 'render') return await runWaitJob('final', { filename: 'Final_Board_2K.mp4', nodeId: n.id }, n);
+        if (n.type === 'preview') { n.status = 'done'; await refresh(); renderBoard(); return true; }
+      } catch (err) {
+        n.status = 'error'; renderBoard(); alert(err.message || err); return false;
+      }
+      return true;
+    }
+
+    async function runWaitJob(action, extra, node) {
+      const r = await api('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action, ...extra }) });
+      if (r.error) throw new Error(r.error);
+      while (true) {
+        await new Promise(res => setTimeout(res, 1200));
+        await refresh();
+        if (state.job && state.job.status !== 'running') {
+          node.status = state.job.status === 'done' ? 'done' : 'error';
+          renderBoard();
+          return state.job.status === 'done';
+        }
       }
     }
 
-    async function refresh() {
-      state = await api('/api/state');
-      document.getElementById('fmtBadge').textContent = state.format;
-      document.getElementById('wizFormat').value = state.format;
-
-      const voEl = document.getElementById('voStatus');
-      voEl.textContent = state.hasVoice ? 'VO: Siap' : 'VO: Belum';
-      voEl.className = 'pill ' + (state.hasVoice ? 'ok' : 'no');
-
-      const wEl = document.getElementById('wordsStatus');
-      wEl.textContent = `Kata: ${state.wordsCount}`;
-      wEl.className = 'pill ' + (state.wordsCount > 0 ? 'ok' : 'no');
-
-      const mEl = document.getElementById('mixStatus');
-      mEl.textContent = state.hasMix ? 'Mix: Siap' : 'Mix: Belum';
-      mEl.className = 'pill ' + (state.hasMix ? 'ok' : 'no');
-
-      const sel = document.getElementById('videoSelect');
-      const prevVal = sel.value;
-      sel.innerHTML = state.videos.map(v => `<option value="${v.path}">${v.name} (${v.sizeMB} MB)</option>`).join('');
-      if (prevVal && state.videos.some(v => v.path === prevVal)) sel.value = prevVal;
-      if (sel.value) selectVideo(false);
-
-      const ap = document.getElementById('audioPlayer');
-      if (state.hasMix && !ap.src) ap.src = '/files/audio/out/mix.wav';
-
-      const sb = document.getElementById('scriptBox');
-      if (!sb.matches(':focus')) sb.value = state.script;
-
-      document.getElementById('thumbs').innerHTML = state.images.map(im =>
-        `<div class="thumb" onclick="openImg('/files/${im.path}')"><img src="/files/${im.path}" loading="lazy"/><span>${im.name}</span></div>`
-      ).join('');
-
-      document.getElementById('mcpBox').value = JSON.stringify(state.mcpConfig, null, 2);
-
-      if (state.job) {
-        const jb = document.getElementById('jobBadge');
-        jb.textContent = state.job.status === 'running' ? `Berjalan: ${state.job.name}` : `${state.job.name}: ${state.job.status}`;
-        const lb = document.getElementById('logBox');
-        lb.textContent = state.job.log.join('\n');
-        lb.scrollTop = lb.scrollHeight;
+    async function runConnectedPipeline() {
+      // Topological traversal from nodes with no incoming edges
+      const inDeg = Object.fromEntries(board.nodes.map(n => [n.id, 0]));
+      for (const e of board.edges) if (inDeg[e.to] !== undefined) inDeg[e.to]++;
+      const queue = board.nodes.filter(n => inDeg[n.id] === 0).map(n => n.id);
+      const visited = new Set();
+      while (queue.length) {
+        const id = queue.shift();
+        if (visited.has(id)) continue;
+        visited.add(id);
+        const ok = await runNode(id);
+        if (!ok) break;
+        for (const e of board.edges.filter(x => x.from === id)) queue.push(e.to);
       }
     }
 
-    function selectVideo(reload = true) {
-      const p = document.getElementById('videoSelect').value;
-      const v = state.videos.find(x => x.path === p);
-      const pl = document.getElementById('player');
-      if (reload || !pl.src.endsWith(p)) pl.src = '/files/' + p;
-      document.getElementById('downloadLink').href = '/files/' + p;
-      document.getElementById('videoMeta').textContent = v ? `${v.path} • ${v.sizeMB} MB` : '';
-    }
-    function openImg(src) {
-      document.getElementById('modalImg').src = src;
-      document.getElementById('imgModal').classList.add('open');
-    }
-    async function setFormat(format) {
-      await api('/api/format', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ format }) });
-      refresh();
-    }
-    async function genIdeas() {
-      const r = await api('/api/ai/ideas', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({
-          provider: document.getElementById('aiProvider').value,
-          topic: document.getElementById('topicInput').value,
-          duration: document.getElementById('wizDuration').value,
-          style: document.getElementById('wizStyle').value,
-          format: document.getElementById('wizFormat').value,
-        })
-      });
-      if (r.error) return alert(r.error);
-      document.getElementById('ideasBox').value = r.text;
-    }
-    function copyIdeaPrompt() {
-      const p = `Buatkan 5 ide video animasi "${document.getElementById('wizStyle').value}" format ${document.getElementById('wizFormat').value} durasi ${document.getElementById('wizDuration').value} tentang: ${document.getElementById('topicInput').value || 'fakta unik sains/sejarah'}. Sertakan hook 1 kalimat dan fakta nyata.`;
-      navigator.clipboard.writeText(p);
-      alert('Prompt disalin! Anda bisa langsung tempel ke Antigravity, ChatGPT, atau Claude.');
-    }
-    async function genScript() {
-      const idea = document.getElementById('chosenIdea').value || document.getElementById('ideasBox').value;
-      const r = await api('/api/ai/script', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({
-          provider: document.getElementById('aiProvider').value,
-          idea,
-          duration: document.getElementById('wizDuration').value,
-          style: document.getElementById('wizStyle').value,
-          format: document.getElementById('wizFormat').value,
-        })
-      });
-      if (r.error) return alert(r.error);
-      document.getElementById('scriptBox').value = r.text;
-      document.getElementById('voText').value = r.text;
-    }
-    async function saveScript() {
-      await api('/api/script', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ script: document.getElementById('scriptBox').value }) });
-      alert('Naskah tersimpan ke SCRIPT.md!');
-    }
-    async function genTTS() {
-      const text = document.getElementById('voText').value || document.getElementById('scriptBox').value;
-      const r = await api('/api/tts', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({
-          provider: document.getElementById('ttsProvider').value,
-          text,
-          voice: document.getElementById('ttsVoice').value.trim(),
-        })
-      });
-      if (r.error) return alert(r.error);
-      alert(`VO & SRT selesai dibuat! Durasi: ${r.durationSec} detik (${r.wordsCount} kata).`);
-      refresh();
-    }
-    async function uploadVO() {
-      const f = document.getElementById('voFile').files[0]; if (!f) return;
-      const ext = '.' + (f.name.split('.').pop() || 'wav');
-      const r = await api('/api/upload-vo?ext=' + encodeURIComponent(ext), { method: 'POST', body: f });
-      alert(r.ok ? 'VO berhasil dikonversi ke voice/voice.wav!' : 'Gagal: ' + r.error);
-      refresh();
-    }
-    async function uploadSRT() {
-      const f = document.getElementById('srtFile').files[0]; if (!f) return;
-      const r = await api('/api/upload-srt', { method: 'POST', body: await f.text() });
-      alert(r.ok ? `SRT berhasil diproses (${r.wordsCount} kata)!` : 'Gagal');
-      refresh();
-    }
     async function runAction(action, extra = {}) {
       const r = await api('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action, ...extra }) });
       if (r.error) alert(r.error);
       refresh();
     }
-    function runStills() { runAction('stills', { frames: document.getElementById('stillFrames').value }); }
-    function runFinal() {
-      const name = prompt('Nama file output 2K:', 'Final_Studio_2K.mp4');
-      if (name) runAction('final', { filename: name });
+    async function setFormat(format) { await api('/api/format', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ format }) }); refresh(); }
+    async function saveScript() { await api('/api/script', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ script: state.script }) }); alert('Tersimpan ke SCRIPT.md'); }
+    function copyIdeaPrompt() {
+      const p = `Buatkan 5 ide video animasi "${board.data.style}" format ${state.format} durasi ${board.data.duration} tentang: ${board.data.topic}.`;
+      navigator.clipboard.writeText(p); alert('Prompt disalin!');
     }
-    function runQA() { runAction('qa', { video: document.getElementById('videoSelect').value || 'out/Goddard_Roket_2K.mp4' }); }
+    async function uploadVO(inp) {
+      const f = inp.files[0]; if (!f) return;
+      const r = await api('/api/upload-vo?ext=.' + (f.name.split('.').pop() || 'wav'), { method: 'POST', body: f });
+      alert(r.ok ? 'VO siap!' : r.error); refresh();
+    }
+    async function uploadSRT(inp) {
+      const f = inp.files[0]; if (!f) return;
+      const r = await api('/api/upload-srt', { method: 'POST', body: await f.text() });
+      alert(r.ok ? `SRT siap (${r.wordsCount} kata)` : 'Gagal'); refresh();
+    }
+    function selectVideo(p) {
+      document.getElementById('player').src = '/files/' + p;
+      document.getElementById('downloadLink').href = '/files/' + p;
+      document.getElementById('videoMeta').textContent = p;
+    }
+    function toggleDrawer() { document.getElementById('drawer').classList.toggle('closed'); }
+    function openImg(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.add('open'); }
     async function openRemotion() {
       const r = await api('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'remotion' }) });
       if (r.url) setTimeout(() => window.open(r.url, '_blank'), 1200);
@@ -441,12 +674,49 @@
           anthropicKey: document.getElementById('kClaude').value.trim(),
         })
       });
-      alert('API Keys tersimpan aman secara lokal!');
-      closeSettings();
+      alert('API Keys tersimpan!'); closeSettings();
+    }
+    function openGraphify() {
+      document.getElementById('graphReportBox').value = state?.graphReport || 'Belum ada graf. Klik "Bangun / Perbarui Graf" di atas.';
+      document.getElementById('graphModal').classList.add('open');
+    }
+    async function runGraphify() {
+      const r = await api('/api/graphify', { method: 'POST' });
+      if (r.error) return alert(r.error);
+      refresh();
     }
 
-    refresh();
-    setInterval(() => { if (state?.job?.status === 'running') refresh(); }, 1200);
+    async function refresh() {
+      state = await api('/api/state');
+      document.getElementById('fmtBadge').textContent = state.format;
+      const setPill = (id, label, ok) => {
+        const el = document.getElementById(id);
+        el.textContent = label; el.className = 'pill ' + (ok ? 'ok' : 'no');
+      };
+      setPill('voStatus', state.hasVoice ? 'VO: Siap' : 'VO: Belum', state.hasVoice);
+      setPill('wordsStatus', `Kata: ${state.wordsCount}`, state.wordsCount > 0);
+      setPill('mixStatus', state.hasMix ? 'Mix: Siap' : 'Mix: Belum', state.hasMix);
+      setPill('graphStatus', state.hasGraphify ? 'Graphify: Siap' : 'Graphify: Belum', state.hasGraphify);
+      document.getElementById('mcpBox').value = JSON.stringify(state.mcpConfig, null, 2);
+      document.getElementById('thumbs').innerHTML = state.images.slice(0, 24).map(im =>
+        `<div class="thumb" onclick="openImg('/files/${im.path}')"><img src="/files/${im.path}" loading="lazy"/><span>${im.name}</span></div>`
+      ).join('');
+      if (state.job) {
+        document.getElementById('jobBadge').textContent = state.job.status === 'running' ? `⚡ ${state.job.name}` : `${state.job.name}: ${state.job.status}`;
+        const lb = document.getElementById('logBox');
+        lb.textContent = state.job.log.join('\n');
+        lb.scrollTop = lb.scrollHeight;
+      }
+    }
+
+    (async () => {
+      applyTransform();
+      const bRes = await api('/api/board');
+      if (bRes.board) board = bRes.board;
+      await refresh();
+      renderBoard();
+      setInterval(() => { if (state?.job?.status === 'running') refresh(); }, 1200);
+    })();
   </script>
 </body>
 </html>

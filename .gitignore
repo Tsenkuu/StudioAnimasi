@@ -1,5 +1,7 @@
 node_modules/
 out/
+graphify-out/
+studio/board.json
 .env.studio.json
 voice/*.wav
 voice/*.mp3

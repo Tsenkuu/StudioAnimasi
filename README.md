@@ -1,99 +1,79 @@
-# 🎬 StudioAnimasi — Pembuat Video Kartun 3D Stickman Otomatis
+# 🎬 StudioAnimasi — Papan Kerja Visual (Mirip Miro) untuk Video 3D Stickman
 
-> Buat video animasi pendek maupun panjang bergaya **tokoh stickman 2D di dunia 3D berwarna** (seperti *Ricks Clips*), lengkap dengan **Wizard Langkah demi Langkah**, **AI Pembuat Ide & Naskah**, **Text-to-Speech (Google AI Studio, ElevenLabs, OpenAI)**, **Musik & SFX Orisinal**, serta **MCP Server** untuk **Antigravity, Claude, dan ChatGPT**!
+> Buat video animasi pendek maupun panjang bergaya **tokoh stickman 2D di dunia 3D berwarna** (seperti *Ricks Clips*) lewat **Papan Kerja Visual Interaktif (mirip Miro)**!
+> Seret kartu proses, hubungkan alurnya dengan kabel, pantau proses AI berjalan secara langsung (*live*), tambah *Sticky Note*, dan hemat token AI dengan **Graphify Knowledge Graph**.
 
 ---
 
-## ✨ Alur Kerja Sistem (Super Mudah untuk Pemula)
+## ✨ Fitur Utama
 
-```mermaid
-flowchart LR
-    A["1. Cari Ide & Ukuran<br/>(9:16 / 16:9, Durasi, Gaya)"] --> B["2. Buat Naskah & Teks VO<br/>(Gemini / Claude / ChatGPT)"]
-    B --> C["3. Buat Suara (VO) & SRT<br/>(Google TTS / ElevenLabs / Upload)"]
-    C --> D["4. Produksi & Render 2K<br/>(Musik + SFX + Still + MP4 2K)"]
-```
+1. **Papan Kerja Visual Seperti Miro (`http://127.0.0.1:3456`)**
+   - **Kanvas Tak Terbatas (*Pan & Zoom*)**: Geser papan bebas dan perbesar/perkecil dengan *scroll* mouse.
+   - **Blank Board & Sticky Notes**: Kosongkan papan kapan saja (`⬜ Blank Board`) atau tempel catatan kuning (`🟨 Sticky Note`).
+   - **Koneksi Alur Kerja (*Node & Wire*)**: Hubungkan satu proses ke proses berikutnya (klik titik kanan → titik kiri).
+   - **Animasi Proses AI Langsung**: Saat AI atau render berjalan, kartu yang aktif menyala biru dan kabel alurnya bergerak animasi!
+   - **Jalankan Sekaligus**: Klik **▶ Jalankan Alur Terhubung** untuk menjalankan seluruh proses dari Ide → Naskah → VO → Musik/SFX → Render 2K.
+
+2. **Multi-AI & Text-to-Speech (TTS)**
+   - **Pembuat Ide & Naskah**: **Google AI Studio (Gemini)**, **OpenAI (ChatGPT)**, atau **Anthropic (Claude)**.
+   - **Pembuat Suara (VO + `.srt`)**: **Google Gemini TTS**, **ElevenLabs**, **OpenAI TTS**, atau unggah rekaman suara sendiri.
+
+3. **Hemat Token AI dengan Graphify (`Graphify-Labs/graphify`)**
+   - Klik **🧠 Graphify (Hemat Token)** di atas papan untuk memetakan seluruh kode & aset proyek menjadi graf lokal (`graphify-out/graph.html` & `GRAPH_REPORT.md`) tanpa membuang token LLM.
+
+4. **MCP Server (`mcp/server.mjs`)**
+   - Hubungkan langsung ke **Antigravity, Claude Desktop, atau ChatGPT MCP** agar AI bisa mengecek status, membaca graf hemat-token (`studio_graphify`), membuat VO, dan merender video.
 
 ---
 
 ## 🛠️ Persiapan Awal (Sekali Saja)
 
 Pastikan di komputer Anda sudah terpasang:
-1. **Node.js** (versi 20 atau lebih baru) — [nodejs.org](https://nodejs.org/)
-2. **Python 3.10+** — [python.org](https://www.python.org/)
-3. **FFmpeg** — di Windows bisa install lewat terminal: `winget install Gyan.FFmpeg`
+1. **Node.js 20+** — [nodejs.org](https://nodejs.org/)
+2. **Python 3.10+** — [python.org](https://python.org/)
+3. **FFmpeg** — di Windows: `winget install Gyan.FFmpeg`
 
-Lalu buka folder proyek ini di terminal dan jalankan:
+Install dependensi proyek:
 
 ```bash
 npm install
-pip install numpy scipy
+python -m pip install numpy scipy graphifyy
 ```
 
 ---
 
-## 🚀 Cara Menjalankan Web Studio
+## 🚀 Cara Menjalankan Studio
 
-### Cara Paling Mudah (Windows)
-1. **Klik ganda** file `start-studio.bat` di folder proyek.
-2. Browser akan terbuka otomatis ke alamat **`http://127.0.0.1:3456`**.
+- **Windows (Paling Mudah)**: Klik ganda **`start-studio.bat`** → browser terbuka ke `http://127.0.0.1:3456`.
+- **Terminal**: `npm run web-studio`
 
-### Atau Lewat Terminal
-```bash
-npm run web-studio
+---
+
+## 📖 Cara Menggunakan Papan Kerja (Untuk Pemula)
+
+```mermaid
+flowchart LR
+    A["💡 1. Ide & Ukuran<br/>(9:16 / 16:9, Durasi)"] --> B["📝 2. Naskah & VO<br/>(Gemini/ChatGPT/Claude)"]
+    B --> C["🎙 3. Buat VO & SRT<br/>(TTS / Upload Sendiri)"]
+    C --> D["🎵 4. Musik & SFX<br/>(Ducking Otomatis)"]
+    D --> E["🎬 5. Render & QA<br/>(Still, Preview, 2K)"]
+    E --> F["📺 6. Preview Video<br/>(Tonton & Unduh)"]
 ```
 
----
-
-## 📖 Panduan Menggunakan Studio (4 Langkah Mudah)
-
-### Langkah 1 — Ide & Pengaturan Video
-1. Masukkan **Topik / Kata Kunci** (contoh: *fakta unik luar angkasa* atau *sejarah penemuan aneh*).
-2. Pilih **Ukuran / Format**:
-   - `9:16 Vertikal` → untuk **YouTube Shorts, TikTok, Instagram Reels** (1440×2560 pada ekspor 2K).
-   - `16:9 Landscape` → untuk **YouTube reguler** (2560×1440 pada ekspor 2K).
-3. Pilih **Target Durasi** (10 detik hingga 10 menit) dan **Gaya Video**.
-4. Klik **✨ Cari 5 Ide Pakai AI** (atau klik **📋 Salin Prompt** jika ingin meminta ide ke Antigravity/ChatGPT/Claude secara manual).
-
-### Langkah 2 — Naskah & Teks VO
-1. Tempel judul ide yang Anda suka ke kolom **Ide Terpilih**.
-2. Klik **✨ Buat Naskah + `<ekspresi>` Pakai AI** untuk menghasilkan naskah lengkap beserta panduan ekspresi suara (`<datar>`, `<semangat>`, `<kaget>`, dll.).
-3. Edit seperlunya lalu klik **💾 Simpan ke SCRIPT.md**.
-
-### Langkah 3 — Buat VO Audio & Subtitle (`.srt`)
-Anda punya 2 pilihan mudah:
-- **Opsi A — Otomatis Pakai AI TTS**:
-  Pilih provider (**Google AI Studio / Gemini TTS**, **ElevenLabs**, atau **OpenAI TTS**), lalu klik **🎙 Render VO + SRT Otomatis (TTS)**. Sistem akan otomatis membuat `voice/voice.wav`, `voice/words.json`, dan `voice/generated.srt`.
-- **Opsi B — Pakai Rekaman Suara Sendiri**:
-  Unggah file `.wav`/`.mp3` rekaman Anda dan file `.srt` (jika ada).
-
-### Langkah 4 — Produksi & Render Final 2K
-1. Klik **1. ♪ Sintesis Musik & SFX** → membuat musik orisinal + efek suara yang otomatis mengecil (*ducking*) saat suara VO berbicara.
-2. Klik **2. 🖼 Render Still** → melihat gambar cuplikan tiap adegan di galeri sebelah kanan.
-3. Klik **3. ▶ Render Preview (0.5x)** → render cepat untuk mengecek gerakan dan suara.
-4. Klik **4. ★ Render Final 2K** → ekspor video tajam 2K siap upload!
-5. Klik **5. ✓ Jalankan QA** → memastikan tidak ada *frame* rusak dan volume suara sesuai standar.
-
-> 💡 **Ingin cek adegan 3D per frame secara interaktif?** Klik tombol **Live 3D (Remotion)** di pojok kanan atas!
+1. **Atur API Key (Opsional)**: Klik **⚙ API & MCP** di kanan atas, isi API Key Google AI Studio / ElevenLabs / OpenAI / Claude. Semua key disimpan aman di `.env.studio.json` (tidak ikut ke GitHub).
+2. **Buat Video Baru**:
+   - Isi topik di kartu **💡 1. Ide & Pengaturan**, pilih ukuran (`9:16` untuk Shorts/TikTok, `16:9` untuk YouTube) dan durasi.
+   - Klik **▶ Jalankan Alur Terhubung** di atas papan (atau jalankan kartu satu per satu dengan tombol `▶` di tiap kartu).
+   - Pantau kartu yang menyala dan log di panel kanan (**📋 Log & Galeri**).
+3. **Kustomisasi Papan**:
+   - Tarik kartu ke posisi mana saja, tambah kartu dari bilah kiri, atau klik **⬜ Blank Board** untuk menyusun alur dari nol.
+   - Klik **🧠 Graphify (Hemat Token)** untuk melihat peta pengetahuan proyek secara visual di `graph.html`.
 
 ---
 
-## 🔑 Cara Memasukkan API Key (Opsional)
+## 🤖 Koneksi MCP (Antigravity / Claude / ChatGPT)
 
-Klik tombol **⚙ API & MCP** di pojok kanan atas Web Studio untuk memasukkan kunci API Anda:
-- **Google AI Studio (Gemini) API Key** → untuk cari ide, buat naskah, dan **Gemini TTS**.
-- **ElevenLabs API Key & Voice ID** → untuk suara Voice-Over yang sangat natural.
-- **OpenAI (ChatGPT) API Key** → untuk ide, naskah, dan **OpenAI TTS**.
-- **Anthropic (Claude) API Key** → untuk ide dan naskah.
-
-*Catatan Keamanan: Semua API Key disimpan secara lokal di `.env.studio.json` dan tidak akan pernah ikut ter-upload ke GitHub.*
-
----
-
-## 🤖 Menghubungkan ke Antigravity, Claude, atau ChatGPT (MCP Server)
-
-StudioAnimasi dilengkapi **MCP Server** (`mcp/server.mjs`) agar AI agent Anda bisa langsung mengontrol studio (cek status, ubah format/naskah, generate VO, sintesis audio, dan render video).
-
-Salin konfigurasi berikut (atau klik **Salin Config MCP** di menu **⚙ API & MCP**):
+Salin config berikut (atau klik **Salin Config MCP** di menu **⚙ API & MCP**):
 
 ```json
 {
@@ -104,30 +84,4 @@ Salin konfigurasi berikut (atau klik **Salin Config MCP** di menu **⚙ API & MC
     }
   }
 }
-```
-
-### Tools MCP yang Tersedia
-| Tool | Fungsi |
-|---|---|
-| `studio_status` | Mengecek format aktif, kesiapan VO/mix, dan daftar video hasil render |
-| `studio_set_project` | Mengubah format (`9:16` / `16:9`) dan menyimpan `SCRIPT.md` |
-| `studio_generate_vo` | Membuat `voice/voice.wav` + `voice/words.json` via Gemini/ElevenLabs/OpenAI TTS |
-| `studio_synthesize_audio` | Menggabungkan musik orisinal + SFX + VO (`audio/out/mix.wav`) |
-| `studio_render` | Merender `stills`, `preview`, atau `final` 2K MP4 |
-
----
-
-## 📁 Struktur Folder Proyek
-
-```text
-StudioAnimasi/
-├── studio/           # Web Studio (server.mjs, ai.mjs, index.html)
-├── mcp/              # MCP Server untuk Antigravity, Claude, ChatGPT
-├── src/              # Kode animasi 3D Three.js + Remotion
-├── audio/            # Generator musik & SFX (Python + numpy/scipy)
-├── scripts/          # Skrip render, still, dan QA
-├── voice/            # Tempat voice.wav & words.json (diabaikan Git)
-├── out/              # Hasil video MP4 & gambar QA (diabaikan Git)
-├── start-studio.bat  # Klik ganda untuk buka Web Studio (Windows)
-└── SCRIPT.md         # Naskah aktif proyek
 ```

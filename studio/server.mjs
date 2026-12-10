@@ -1,4 +1,4 @@
-// Zero-dependency local Web Studio server for StudioAnimasi (3D Stickman + Remotion + AI/TTS + MCP).
+// Zero-dependency local Web Studio server for StudioAnimasi (Miro-style Board + Remotion + AI/TTS + Graphify + MCP).
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +13,7 @@ const PORT = Number(process.env.STUDIO_PORT || 3456);
 const FORMAT_FILE = path.join(ROOT, "src", "videos", "space", "format.ts");
 const SCRIPT_FILE = path.join(ROOT, "SCRIPT.md");
 const WORDS_FILE = path.join(ROOT, "voice", "words.json");
+const BOARD_FILE = path.join(__dirname, "board.json");
 
 let activeJob = null;
 let remotionProc = null;
@@ -109,11 +110,11 @@ function getFormat() {
   return m ? m[1] : "9:16";
 }
 
-function startJob(name, cmd, args, cwd = ROOT) {
+function startJob(name, cmd, args, cwd = ROOT, nodeId = null) {
   if (activeJob && activeJob.status === "running") {
     return { ok: false, error: `Tugas "${activeJob.name}" masih berjalan.` };
   }
-  const job = { id: Date.now(), name, status: "running", log: [`$ ${cmd} ${args.join(" ")}`], code: null, startedAt: Date.now() };
+  const job = { id: Date.now(), name, nodeId, status: "running", log: [`$ ${cmd} ${args.join(" ")}`], code: null, startedAt: Date.now() };
   activeJob = job;
   const child = spawn(cmd, args, { cwd, shell: true });
   const pushLog = (chunk) => {
@@ -187,7 +188,13 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith("/files/") && req.method === "GET") {
       const rel = decodeURIComponent(p.slice(7));
       const target = path.resolve(ROOT, rel);
-      if (!target.startsWith(path.join(ROOT, "out")) && !target.startsWith(path.join(ROOT, "audio", "out")) && !target.startsWith(path.join(ROOT, "voice"))) {
+      const allowed = [
+        path.join(ROOT, "out"),
+        path.join(ROOT, "audio", "out"),
+        path.join(ROOT, "voice"),
+        path.join(ROOT, "graphify-out"),
+      ];
+      if (!allowed.some((d) => target.startsWith(d))) {
         res.writeHead(403); res.end("Forbidden"); return;
       }
       return serveFile(req, res, target);
@@ -199,15 +206,25 @@ const server = http.createServer(async (req, res) => {
       const wordsCount = fs.existsSync(WORDS_FILE) ? (JSON.parse(fs.readFileSync(WORDS_FILE, "utf8")).words || []).length : 0;
       const hasVoice = fs.existsSync(path.join(ROOT, "voice", "voice.wav"));
       const hasMix = fs.existsSync(path.join(ROOT, "audio", "out", "mix.wav"));
+      const hasGraphify = fs.existsSync(path.join(ROOT, "graphify-out", "graph.html"));
+      const graphReport = fs.existsSync(path.join(ROOT, "graphify-out", "GRAPH_REPORT.md"))
+        ? fs.readFileSync(path.join(ROOT, "graphify-out", "GRAPH_REPORT.md"), "utf8") : "";
       const mcpConfig = {
         mcpServers: {
-          "studio-animasi": {
-            command: "node",
-            args: [path.join(ROOT, "mcp", "server.mjs")],
-          },
+          "studio-animasi": { command: "node", args: [path.join(ROOT, "mcp", "server.mjs")] },
         },
       };
-      return sendJson(res, 200, { format: getFormat(), script, wordsCount, hasVoice, hasMix, mcpConfig, ...media, job: activeJob });
+      return sendJson(res, 200, { format: getFormat(), script, wordsCount, hasVoice, hasMix, hasGraphify, graphReport, mcpConfig, ...media, job: activeJob });
+    }
+
+    if (p === "/api/board" && req.method === "GET") {
+      if (!fs.existsSync(BOARD_FILE)) return sendJson(res, 200, { board: null });
+      return sendJson(res, 200, { board: JSON.parse(fs.readFileSync(BOARD_FILE, "utf8")) });
+    }
+    if (p === "/api/board" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8"));
+      fs.writeFileSync(BOARD_FILE, JSON.stringify(body, null, 2), "utf8");
+      return sendJson(res, 200, { ok: true });
     }
 
     if (p === "/api/keys" && req.method === "GET") return sendJson(res, 200, loadKeys(ROOT));
@@ -284,22 +301,26 @@ Aturan:
       return sendJson(res, 200, { ok: true, wordsCount: words.length });
     }
 
+    if (p === "/api/graphify" && req.method === "POST") {
+      return sendJson(res, 200, startJob("Build Graphify Knowledge Graph", "python", ["scripts/run_graphify.py"], ROOT, "graphify"));
+    }
+
     if (p === "/api/run" && req.method === "POST") {
       const body = JSON.parse((await readBody(req)).toString("utf8"));
       const action = body.action;
-      if (action === "audio") return sendJson(res, 200, startJob("Sintesis Audio Mix", "python", ["space_audio.py"], path.join(ROOT, "audio")));
+      if (action === "audio") return sendJson(res, 200, startJob("Sintesis Audio Mix", "python", ["space_audio.py"], path.join(ROOT, "audio"), body.nodeId || "audio"));
       if (action === "stills") {
         const frames = (body.frames || "135,390,620,880,1200,1550,1920,2100").replace(/[^0-9,]/g, "");
-        return sendJson(res, 200, startJob("Render Still Uji Coba", "node", ["scripts/stills.mjs", "out/studio_stills/v_", frames, "0.5"]));
+        return sendJson(res, 200, startJob("Render Still Uji Coba", "node", ["scripts/stills.mjs", "out/studio_stills/v_", frames, "0.5"], ROOT, body.nodeId || "render"));
       }
-      if (action === "preview") return sendJson(res, 200, startJob("Render Preview (0.5x)", "node", ["scripts/render.mjs", "out/preview_studio.mp4", "0.5"]));
+      if (action === "preview") return sendJson(res, 200, startJob("Render Preview (0.5x)", "node", ["scripts/render.mjs", "out/preview_studio.mp4", "0.5"], ROOT, body.nodeId || "render"));
       if (action === "final") {
         const name = (body.filename || "Final_Studio_2K.mp4").replace(/[^a-zA-Z0-9_.-]/g, "");
-        return sendJson(res, 200, startJob("Render Final 2K", "node", ["scripts/render.mjs", `out/${name}`, "4/3"]));
+        return sendJson(res, 200, startJob("Render Final 2K", "node", ["scripts/render.mjs", `out/${name}`, "4/3"], ROOT, body.nodeId || "render"));
       }
       if (action === "qa") {
         const target = body.video || "out/Goddard_Roket_2K.mp4";
-        return sendJson(res, 200, startJob("Jalankan QA", "python", ["-I", "scripts/qa.py", target, "out/qa_studio", "out/shots.json"]));
+        return sendJson(res, 200, startJob("Jalankan QA", "python", ["-I", "scripts/qa.py", target, "out/qa_studio", "out/shots.json"], ROOT, body.nodeId || "render"));
       }
       if (action === "remotion") {
         if (!remotionProc) {

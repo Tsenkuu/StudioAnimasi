@@ -58,6 +58,16 @@ const TOOLS = [
       required: ["mode"],
     },
   },
+  {
+    name: "studio_graphify",
+    description: "Build or query the Graphify knowledge graph (graphify-out/GRAPH_REPORT.md) to save LLM tokens.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        rebuild: { type: "boolean", description: "Rebuild AST graph before reading report" },
+      },
+    },
+  },
 ];
 
 function send(msg) {
@@ -134,6 +144,14 @@ async function handleTool(name, args = {}) {
       const out = execSync(`node scripts/render.mjs out/${fn} 4/3`, { cwd: ROOT }).toString();
       return { ok: true, output: out.trim() };
     }
+  }
+
+  if (name === "studio_graphify") {
+    if (args.rebuild || !fs.existsSync(path.join(ROOT, "graphify-out/GRAPH_REPORT.md"))) {
+      execSync("python scripts/run_graphify.py", { cwd: ROOT });
+    }
+    const report = fs.readFileSync(path.join(ROOT, "graphify-out/GRAPH_REPORT.md"), "utf8");
+    return { ok: true, report };
   }
 
   throw new Error("Unknown tool: " + name);
